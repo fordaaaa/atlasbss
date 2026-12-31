@@ -24,6 +24,22 @@ const DIRECTIONS: { [string]: Vector3? } = {
 	East = Vector3.new(1, 0, 0),
 }
 
+--only true when we turned shift lock on ourselves, so a lock the player turned on is left alone
+local owned_lock = false
+
+const function lock_on()
+	if UserInputService.MouseBehavior ~= Enum.MouseBehavior.LockCenter and ShiftLock(true) then
+		owned_lock = true
+	end
+end
+
+const function release_lock()
+	if owned_lock then
+		owned_lock = false
+		ShiftLock(false)
+	end
+end
+
 const function remove_gyro()
 	const gyro = State.Gyro
 	if gyro then
@@ -205,6 +221,7 @@ const function face()
 			if StateConfig.face_method == "BodyGyro" then
 				local gyro = State.Gyro
 				if not gyro or not gyro.Parent then
+					owned_lock = false
 					ShiftLock(false)
 					gyro = Instance.new("BodyGyro")
 					State.Gyro = gyro
@@ -236,7 +253,7 @@ const function face()
 				const camera_pos = target - direction * 12 + Vector3.new(0, 8, 0)
 				--12 studs back, 8 studs up
 
-				ShiftLock(true)
+				lock_on()
 				const camera = workspace.CurrentCamera
 				camera.CFrame = CFrame.lookAt(camera_pos, target)
 			end
@@ -244,7 +261,7 @@ const function face()
 			was_locked = false
 			State.StopDig = nil
 			remove_gyro()
-			ShiftLock(false)
+			release_lock()
 		end
 	end
 end
@@ -266,6 +283,6 @@ return function(enabled: Types.ConfigValue?)
 		Tasks.Cancel("face")
 		State.StopDig = false
 		remove_gyro()
-		ShiftLock(false)
+		release_lock()
 	end
 end
