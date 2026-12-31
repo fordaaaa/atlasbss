@@ -59,6 +59,10 @@ export type Context = {
 	Gumdrops: boolean?,
 	RBCMaterials: boolean?,
 
+	--rbc mobs
+	RBCAvoidMobs: boolean?,
+	RBCHuntGold: boolean?,
+
 	--puffs
 	OneSprinkler: boolean?,
 
