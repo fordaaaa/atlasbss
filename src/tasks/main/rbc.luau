@@ -501,6 +501,13 @@ const function play_round(
 		Manager.EnabledTasks.materials = true
 	end
 
+	if StateConfig.rbc_avoid_mobs then
+		context.RBCAvoidMobs = true
+		--the gold cogmower is the target, don't keep away from it
+		context.RBCHuntGold = gold_field ~= nil
+		Manager.EnabledTasks.avoid_mobs = true
+	end
+
 	status(if gold_field then `RBC round {round}: Golden Cogmower in {field}` else `RBC round {round}: {field}`)
 	return "farm"
 end
