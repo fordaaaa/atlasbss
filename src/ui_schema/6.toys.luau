@@ -1,7 +1,19 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
 const Nectars = require("@s/utils/constants/planters/nectars")
-const IsBeesmas = require("@s/remotes").IsBeesmas
+const Remotes = require("@s/remotes")
+const IsBeesmas = Remotes.IsBeesmas
+
+const function wind_shrine_items(): { string }
+	const items = {}
+	for _, item in Remotes.EggTypes do
+		if item.DonatableToWindShrine then
+			table.insert(items, item.DisplayName)
+		end
+	end
+	table.sort(items)
+	return items
+end
 
 return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Toys", {
@@ -96,8 +108,9 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 				Blacklist = true,
 				Values = Field.List,
 			}),
-			UI.TextBox("Item Name", "windshrine_item", "Gumdrops", { Width = 200 }),
-			UI.TextBox("Amount", "windshrine_amount", 1, { Width = 200, Number = true }),
+			UI.Dropdown("Item", "windshrine_item", nil, "Gumdrops", { Values = wind_shrine_items }),
+			UI.Slider("Amount Per Donation", "windshrine_amount", 1, 500, 1),
+			UI.Slider("Keep Reserve", "windshrine_reserve", 0, 5000, 0),
 			UI.Button("Check Favour", "windshrine_check_favour"),
 		}, { Right = true, Enabled_D = true }),
 	}),

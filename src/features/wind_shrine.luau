@@ -36,17 +36,33 @@ const function time_left(data: Types.ClientStatCache): number
 	return if last then math.max(3600 - (workspace:GetServerTimeNow() - last), 0) else 0
 end
 
+local warned = false
+
 const function GetCooldown(data: Types.ClientStatCache): number
 	const remaining = time_left(data)
 	if remaining > 0 then
+		warned = false
 		return remaining
 	end
 
-	const item = FindItem()
+	const item, display_name = FindItem()
 	const amount = math.floor(StateConfig.windshrine_amount)
+	const reserve = math.max(math.floor(StateConfig.windshrine_reserve), 0)
 
-	const can_donate = item and amount >= 1 and (data.Eggs[item] or 0) >= amount
-	return if can_donate then 0 else 30
+	const can_donate = item and amount >= 1 and (data.Eggs[item] or 0) - reserve >= amount
+	if can_donate then
+		warned = false
+		return 0
+	end
+
+	if not warned and item then
+		warned = true
+		const notify = assert(State.Notify)
+		const extra = if reserve > 0 then ` + {reserve} reserved` else ""
+		notify("Wind Shrine", `Not enough {display_name} (need {amount}{extra})`, { Type = "error" })
+	end
+
+	return 30
 end
 
 const function Donate(): boolean
