@@ -11,8 +11,10 @@
   </p>
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/Chris12089/atlasbss/main/script.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/fordaaaa/atlasbss/main/release/script.luau"))()
 ```
+
+Fork of [Chris12089/atlasbss](https://github.com/Chris12089/atlasbss) with Auto RBC work in progress (ported from upstream PR #60). Not tested in game yet. The official script is `loadstring(game:HttpGet("https://raw.githubusercontent.com/Chris12089/atlasbss/main/script.lua"))()`.
 
 </div>
 
