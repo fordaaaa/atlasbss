@@ -18,6 +18,7 @@ const Field = require("@s/movement/field")
 const Equip = require("@s/features/equipment").Equip
 
 const RBC = require("@s/features/rbc")
+const RBCBees = require("@s/utils/rbc_bees")
 const StateRBC = RBC.State
 
 require("@s/listeners/events/rbc")
@@ -163,11 +164,16 @@ const function digital_inactive(data: Types.ClientStatCache, challenge: Types.RB
 end
 
 const function choose_bee(data: Types.ClientStatCache, challenge: Types.RBCChallenge)
-	const choice, digital = RBC.ChooseBee(StateRBC.Options, StateConfig.rbc_preset, function(option)
-		const bee = Remotes.StatTools.GetBeeFile(data, option[1], option[2])
-		const info = if bee then Remotes.BeeTypes:Get(bee.Type) else nil
-		return bee, if info then info.ColorType else nil
-	end)
+	const choice, digital = RBC.ChooseBee(
+		StateRBC.Options,
+		StateConfig.rbc_preset,
+		RBCBees.Ranks(StateConfig.rbc_bee_priority),
+		function(option)
+			const bee = Remotes.StatTools.GetBeeFile(data, option[1], option[2])
+			const info = if bee then Remotes.BeeTypes:Get(bee.Type) else nil
+			return bee, if info then info.ColorType else nil
+		end
+	)
 
 	const rerolls = challenge.RoundBeeRerolls or 0
 	const reroll = StateConfig.rbc_reroll_bees
@@ -462,6 +468,11 @@ const function play_round(
 				break
 			end
 		end
+	end
+
+	if StateConfig.rbc_materials then
+		context.RBCMaterials = true
+		Manager.EnabledTasks.materials = true
 	end
 
 	status(if gold_field then `RBC round {round}: Golden Cogmower in {field}` else `RBC round {round}: {field}`)

@@ -64,6 +64,9 @@ for i, material in List do
 		Interval = prefix .. "_interval",
 		UseAfterInterval = prefix .. "_after_interval",
 
+		RBCEnabled = "rbc_" .. prefix,
+		RBCInterval = "rbc_" .. prefix .. "_interval",
+
 		StarSaw = prefix .. "_star_saw",
 		Pop = prefix .. "_pop",
 		Scorch = prefix .. "_scorch",
@@ -88,6 +91,8 @@ type Options = {
 	Enzymes: boolean?,
 	Oil: boolean?,
 	StarSaw: boolean?,
+	--use the materials picked in the RBC modal
+	RBC: boolean?,
 }
 
 const function Run(
@@ -124,6 +129,12 @@ const function Run(
 			use = options.Enzymes and elapsed > 600
 		elseif name == "Oil" and options then
 			use = options.Oil and elapsed > 600
+		end
+
+		if not use and options and options.RBC and StateConfig[material.RBCEnabled] then
+			const saved = StateConfig[material.RBCInterval]
+			const interval = if type(saved) == "number" then saved else material.DefaultInterval
+			use = elapsed >= interval * material.Seconds
 		end
 
 		if not use and use_config and StateConfig[material.Enabled] then

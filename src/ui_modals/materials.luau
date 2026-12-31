@@ -1,7 +1,8 @@
 const Types = require("@s/types")
 const Config = require("@s/core/config")
 const Materials = require("@s/features/materials")
-const Folders = require("@s/ui_modals/schema/materials").Children
+const NormalFolders = require("@s/ui_modals/schema/materials").Children
+const RBCFolders = require("@s/ui_modals/schema/rbc_materials").Children
 const EggTypes = require("@s/services").ReplicatedStorage.EggTypes
 
 const CreateModal = require("@s/library/elements/modal")
@@ -18,14 +19,16 @@ const function set_value(id: string, value: Types.ConfigValue, silent: boolean?)
 	Config.Set(id, value, silent)
 end
 
-return function(library: Types.UI)
+return function(library: Types.UI, rbc: boolean?)
+	const Folders = if rbc then RBCFolders else NormalFolders
+
 	if modal_instance then
 		modal_instance:Destroy()
 		modal_instance = nil
 		return
 	end
 
-	const modal = CreateModal(library.Screen, library.Main, "Materials")
+	const modal = CreateModal(library.Screen, library.Main, if rbc then "Materials (RBC)" else "Materials")
 	modal_instance = modal.Instance
 
 	const box = modal.Box
