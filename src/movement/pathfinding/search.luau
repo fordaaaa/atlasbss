@@ -90,10 +90,8 @@ const function build_path(
 		const point = {
 			Position = waypoints[serial],
 			Label = node.Label,
+			Id = serial,
 		}
-		if _G.dev then
-			point.Id = serial
-		end
 
 		serial = parent
 		node = nodes[serial]
@@ -109,11 +107,8 @@ const function build_path(
 	const point = {
 		Position = destination,
 		Label = "",
+		Id = goal,
 	}
-
-	if _G.dev then
-		point.Id = goal
-	end
 
 	path[count + 1] = point
 
@@ -122,11 +117,8 @@ const function build_path(
 		const start_point = {
 			Position = waypoints[start_serial],
 			Label = "",
+			Id = start_serial,
 		}
-
-		if _G.dev then
-			start_point.Id = start_serial
-		end
 
 		table.insert(path, 1, start_point)
 	end

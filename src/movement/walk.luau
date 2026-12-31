@@ -73,6 +73,11 @@ end
 -- At a low frame rate 0.1 seconds is one or two frames, too few to call the character stuck.
 const STUCK_FRAMES = 6
 
+-- A step that gets no closer (or higher, for ladders) than this in STALL_TIME seconds is given up on,
+-- this catches sliding along a wall or jittering in a corner which the movement check above misses.
+const STALL_TIME = 3
+const STALL_PROGRESS = 1.5
+
 const function WalkTo(
 	humanoid: Humanoid,
 	root: BasePart,
@@ -89,6 +94,9 @@ const function WalkTo(
 	local elapsed, stuck, stuck_frames = 0, 0, 0
 	local last = root.Position
 	local pos = last
+	local best_distance = math.sqrt(HorizontalDistanceSquared(pos, target))
+	local best_y = pos.Y
+	local progress_at = os.clock()
 
 	while not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
 		const dx, dz = x - pos.X, z - pos.Z
@@ -106,6 +114,15 @@ const function WalkTo(
 		end
 
 		if (bounded and elapsed >= 6) or (stuck > 0.1 and stuck_frames >= STUCK_FRAMES) or horizontal == 0 then
+			break
+		end
+
+		const distance_now = math.sqrt(horizontal)
+		if distance_now < best_distance - STALL_PROGRESS or math.abs(pos.Y - best_y) > STALL_PROGRESS then
+			best_distance, best_y, progress_at = distance_now, pos.Y, os.clock()
+		elseif InAir(State.Character, humanoid) then
+			progress_at = os.clock()
+		elseif os.clock() - progress_at > STALL_TIME then
 			break
 		end
 
