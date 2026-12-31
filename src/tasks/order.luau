@@ -12,6 +12,7 @@ return {
 		"boosters",
 		"mondo",
 		"vicious",
+		"stick_bug",
 		"sprouts",
 		"puffshrooms",
 		"interrupt",

@@ -127,6 +127,21 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Button("Configure Amulet", "amulet_snail_open"),
 	}, { Right = true }),
 
+	UI.Folder("Stick Bug", {
+		UI.Switch("Auto Fight Stick Bug", "stick_bug", false, {
+			Tooltip = "Walks near an active Stick Bug and keeps a distance. Start the challenge yourself",
+		}),
+		UI.Slider("Safe Distance (studs)", "stick_bug_dist", 10, 80, 40, {
+			Indent = true,
+			ShowIf = { Id = "stick_bug" },
+			Tooltip = "Unverified, the real safe distance is not known",
+		}),
+		UI.Slider("Retreat Below Health (%)", "stick_bug_health", 10, 90, 50, {
+			Indent = true,
+			ShowIf = { Id = "stick_bug" },
+		}),
+	}, { Right = true }),
+
 	UI.Folder("Ant Challenge", {
 		UI.Switch("Auto Ant Challenge", "ant", false),
 		UI.Switch("Auto Buy Ant Pass", "ant_buy_pass", false),

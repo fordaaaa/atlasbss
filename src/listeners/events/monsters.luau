@@ -84,6 +84,11 @@ const function added(instance: Instance)
 	const bucket = find_bucket(name)
 	if bucket then
 		bucket[instance] = true
+
+		if bucket == Items.StickBug and StateConfig.stick_bug and string.find(name, "Stick Bug", 1, true) then
+			EnabledTasks.stick_bug = true
+		end
+
 		return
 	end
 
