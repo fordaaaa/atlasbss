@@ -57,6 +57,7 @@ export type Context = {
 
 	--materials
 	Gumdrops: boolean?,
+	RBCMaterials: boolean?,
 
 	--puffs
 	OneSprinkler: boolean?,

@@ -254,6 +254,7 @@ end
 const function ChooseBee(
 	options: { any },
 	preset: string,
+	ranks: { [string]: number }?,
 	get_bee: (any) -> (Types.BeeFile?, string?),
 	combos: { RBCCombo }?,
 	filled: ((number, number) -> boolean)?
@@ -275,7 +276,12 @@ const function ChooseBee(
 
 		--colorless bees have no color type
 		const bee_color = normal_color(color)
-		local score = (bee.Lvl or 0) + (if bee_color == preset then 1000 elseif bee_color == "White" then 500 else 0)
+		--a saved priority beats the hive color
+		const rank = if ranks then ranks[bee.Type] else nil
+		const priority = if rank then 1000000 - rank * 1000 else 0
+		local score = priority
+			+ (bee.Lvl or 0)
+			+ (if bee_color == preset then 1000 elseif bee_color == "White" then 500 else 0)
 
 		if combos and filled and #combos > 0 then
 			score += combo_score(option[1], option[2], combos, filled)
@@ -364,7 +370,15 @@ const function ChooseUpgrade(
 		end
 
 		if config.rbc_upgrades then
-			score = math.max(score, pollen_score(upgrade, config.rbc_preset))
+			const picked = config.rbc_upgrades_list
+			const custom = picked[name] == true
+
+			--with a custom list only those are bought, an empty list takes any pollen upgrade
+			if custom then
+				score = math.max(score, 500 + pollen_score(upgrade, config.rbc_preset))
+			elseif next(picked) == nil then
+				score = math.max(score, pollen_score(upgrade, config.rbc_preset))
+			end
 		end
 
 		if score > best_score then

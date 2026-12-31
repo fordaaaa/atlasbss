@@ -18,6 +18,7 @@ const Field = require("@s/movement/field")
 const Equip = require("@s/features/equipment").Equip
 
 const RBC = require("@s/features/rbc")
+const RBCBees = require("@s/utils/rbc_bees")
 const StateRBC = RBC.State
 
 require("@s/listeners/events/rbc")
@@ -187,6 +188,7 @@ const function choose_bee(data: Types.ClientStatCache, challenge: Types.RBCChall
 	const choice, digital = RBC.ChooseBee(
 		StateRBC.Options,
 		StateConfig.rbc_preset,
+		RBCBees.Ranks(StateConfig.rbc_bee_priority),
 		function(option)
 			const bee = Remotes.StatTools.GetBeeFile(data, option[1], option[2])
 			const info = if bee then Remotes.BeeTypes:Get(bee.Type) else nil
@@ -492,6 +494,11 @@ const function play_round(
 				break
 			end
 		end
+	end
+
+	if StateConfig.rbc_materials then
+		context.RBCMaterials = true
+		Manager.EnabledTasks.materials = true
 	end
 
 	status(if gold_field then `RBC round {round}: Golden Cogmower in {field}` else `RBC round {round}: {field}`)

@@ -20,6 +20,9 @@ run("lune", {
 	"src/ui_modals/schema/memory_match.luau",
 	"src/ui_modals/schema/petal_priorities.luau",
 	"src/ui_modals/schema/priority_tokens.luau",
+	"src/ui_modals/schema/rbc_bee_priority.luau",
+	"src/ui_modals/schema/rbc_materials.luau",
+	"src/ui_modals/schema/rbc_upgrades.luau",
 	"src/ui_modals/schema/smiley.luau",
 	"src/ui_modals/schema/stickers.luau",
 })
