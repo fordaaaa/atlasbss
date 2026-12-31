@@ -162,12 +162,42 @@ const function digital_inactive(data: Types.ClientStatCache, challenge: Types.RB
 	return true
 end
 
+--- The combos from the hive combos panel that bees can still be added to
+const function hive_combos(data: Types.ClientStatCache): { RBC.RBCCombo }
+	const saved = if data.HiveCombos then data.HiveCombos.Active else nil
+	const combos: { RBC.RBCCombo } = {}
+
+	if Remotes.HiveCombos.Enabled == false or type(saved) ~= "table" then
+		return combos
+	end
+
+	for _, combo in saved do
+		const slots = if type(combo) == "table" then Remotes.HiveCombos.GetSlots(combo.Name, combo.X, combo.Y) else nil
+		if slots then
+			table.insert(combos, { Slots = slots })
+		end
+	end
+	return combos
+end
+
 const function choose_bee(data: Types.ClientStatCache, challenge: Types.RBCChallenge)
-	const choice, digital = RBC.ChooseBee(StateRBC.Options, StateConfig.rbc_preset, function(option)
-		const bee = Remotes.StatTools.GetBeeFile(data, option[1], option[2])
-		const info = if bee then Remotes.BeeTypes:Get(bee.Type) else nil
-		return bee, if info then info.ColorType else nil
-	end)
+	const bees = challenge.ActiveBees
+	const combos = if StateConfig.rbc_hive_combos then hive_combos(data) else nil
+
+	const choice, digital = RBC.ChooseBee(
+		StateRBC.Options,
+		StateConfig.rbc_preset,
+		function(option)
+			const bee = Remotes.StatTools.GetBeeFile(data, option[1], option[2])
+			const info = if bee then Remotes.BeeTypes:Get(bee.Type) else nil
+			return bee, if info then info.ColorType else nil
+		end,
+		combos,
+		function(x, y)
+			const column = if bees then bees["x" .. x] else nil
+			return column ~= nil and column["y" .. y] ~= nil
+		end
+	)
 
 	const rerolls = challenge.RoundBeeRerolls or 0
 	const reroll = StateConfig.rbc_reroll_bees
@@ -251,33 +281,33 @@ const function buy_pass(data: Types.ClientStatCache): boolean
 	return true
 end
 
-const drive_times: { [string]: number? } = {}
+--the last attempt per drive, a retry needs time or a changed amount
+const drive_tries: { [string]: { At: number, Count: number }? } = {}
 const function buy_drive(data: Types.ClientStatCache): boolean
-	const honey = Player.CoreStats.Honey.Value
-
-	for _, name in { "Glitched", "Blue", "Red", "White" } do
-		const last = drive_times[name]
-		if
-			StateConfig.rbc_buy_drives[name]
-			and (not last or os.clock() - last > 60)
-			and RBC.CanBuyDrive(name, data, honey)
-		then
-			drive_times[name] = os.clock()
-			status(`Buying a {name} Drive`)
-
-			if Move(Shops.DigitalBeeShop, "Digital Bee Shop") then
-				const purchase: Types.PurchaseData = {
-					Type = `Robo Bear {name} Drive`,
-					Category = "Bundle",
-				}
-				Event.ItemPackageEvent("Purchase", purchase)
-			end
-
-			wait_for(1)
-			return true
-		end
+	const name = RBC.ChooseDrive(data, Player.CoreStats.Honey.Value, StateConfig.rbc_buy_drives)
+	if not name then
+		return false
 	end
-	return false
+
+	const last = drive_tries[name]
+	const count = RBC.DriveCount(name, data)
+	if last and last.Count == count and os.clock() - last.At <= 60 then
+		return false
+	end
+
+	drive_tries[name] = { At = os.clock(), Count = count }
+	status(`Buying a {name} Drive`)
+
+	if Move(Shops.DigitalBeeShop, "Digital Bee Shop") then
+		const purchase: Types.PurchaseData = {
+			Type = `Robo Bear {name} Drive`,
+			Category = "Bundle",
+		}
+		Event.ItemPackageEvent("Purchase", purchase)
+	end
+
+	wait_for(1)
+	return true
 end
 
 local failed_walks = 0

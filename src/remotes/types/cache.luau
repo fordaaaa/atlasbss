@@ -74,7 +74,8 @@ export type BeeFile = {
 }
 
 export type ClientStatCache = {
-	RoboChallenges: { ActiveChallenge: RBCChallenge? }?,
+	RoboChallenges: { ActiveChallenge: RBCChallenge?, HighestRound: number? }?,
+	HiveCombos: { Active: { { Name: string, X: number, Y: number } }? }?,
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
 	Beequips: {
