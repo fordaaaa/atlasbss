@@ -10,6 +10,7 @@ const Events = ReplicatedStorage.Events
 const ClientCall = require(Events).ClientCall
 
 const ClientStatCache = require(ReplicatedStorage.ClientStatCache)
+const StatModifiers = require(ReplicatedStorage.StatModifiers) :: { read GetModsBySource: (...any) -> ...any }
 const StatTools2 = require(ReplicatedStorage.StatTools)
 
 const BuffTile = require(ReplicatedStorage.Gui.TileDisplay.BuffTile)
@@ -152,6 +153,18 @@ const function GetPlanters(): { Types.Planter }
 end
 
 --- What the claim button does after the remote
+--- Seconds left of the Sticker Stack boost, the machine can't be used while it runs
+const function StickerStackCooldown(data: Types.ClientStatCache): number
+	const mods =
+		SecureCall(StatModifiers.GetModsBySource, ReplicatedStorage.StatModifiers, data, "Sticker Stack") :: any
+	const mod = if type(mods) == "table" then mods[1] else nil
+
+	if not mod then
+		return 0
+	end
+	return math.max(0, mod.Dur - (workspace:GetServerTimeNow() - mod.Start))
+end
+
 const function CloseRBCPrompt()
 	const gui = ReplicatedStorage.Gui.RoboBearGui
 	SecureCall(require(gui).ClosePromptBox, gui)
@@ -185,6 +198,8 @@ return {
 	IsPlayerFrozen = IsPlayerFrozen,
 	IsGateOpen = IsGateOpen,
 	IsMobReady = IsMobReady,
+
+	StickerStackCooldown = StickerStackCooldown,
 
 	--for rbc
 	CloseRBCPrompt = CloseRBCPrompt,
@@ -224,6 +239,12 @@ return {
 	--for stickers
 	StickerModule = StickerModule,
 	StickerTypes = debug.getupvalue(StickerModule.GetTypes, 1) :: Types.Stickers,
+
+	--for the sticker stack, FromData unpacks the packed numbers of a sticker
+	StickerFile = require(ReplicatedStorage.Stickers.StickerFile) :: {
+		read FromData: (data: { number }) -> { TypeID: number, CanvasID: number },
+	},
+	StickerStackTicketCost = (require(ReplicatedStorage.StickerStack) :: { read BOOST_TICKET_COST: number }).BOOST_TICKET_COST,
 
 	--for IsAnimating upvalue
 	StickerPrinterAnimator = require(ReplicatedStorage.Stickers.StickerPrinters.StickerPrinterAnimator),
