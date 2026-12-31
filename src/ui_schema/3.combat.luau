@@ -136,6 +136,11 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 			ShowIf = { Id = "stick_bug" },
 			Tooltip = "Unverified, the real safe distance is not known",
 		}),
+		UI.Switch("Step And Jump Away", "stick_bug_dodge", true, {
+			Indent = true,
+			ShowIf = { Id = "stick_bug" },
+			Tooltip = "Walks away and jumps when the Stick Bug or a nymph gets close, or when the bug turns fast",
+		}),
 		UI.Slider("Retreat Below Health (%)", "stick_bug_health", 10, 90, 50, {
 			Indent = true,
 			ShowIf = { Id = "stick_bug" },

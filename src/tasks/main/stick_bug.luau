@@ -15,6 +15,7 @@ const Items = require("@s/listeners/state").Items
 const Bucket = Items.StickBug
 
 const Move = require("@s/movement").Move
+const Jump = require("@s/movement/walk").Jump
 const Field = require("@s/movement/field")
 const SetField = Field.Set
 const FindField = Field.Find
@@ -41,6 +42,23 @@ const NYMPH_RADIUS = 12
 const RECOVER_FRACTION = 0.9
 --time without a boss before we give up waiting
 const MAX_WAIT = 600
+
+--we step away once something is closer than this fraction of the safe distance
+const DODGE_RATIO = 0.6
+--UNVERIFIED: radians per second above which the boss counts as spinning around, its turn attack is not in the dump
+const TURN_RATE = 2
+--how much further than the safe distance a dodge walks
+const ESCAPE_EXTRA = 10
+--never dodge more often than this
+const DODGE_COOLDOWN = 0.75
+--directions to try for the dodge, straight away from the danger first
+const ESCAPE_ANGLES = { 0, 40, -40, 80, -80, 120, -120 }
+
+type Hazard = { Pos: Vector3, Radius: number }
+
+local last_look: Vector3?
+local last_look_time = 0
+local next_dodge = 0
 
 local retreating = false
 
@@ -76,6 +94,100 @@ const function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
 end
 
+--how fast the boss is turning, a spin makes it hit things all around it
+const function turn_rate(root: BasePart): number
+	const look = flat(root.CFrame.LookVector)
+	const now = os.clock()
+	local rate = 0
+
+	if last_look and last_look.Magnitude > 0.01 and look.Magnitude > 0.01 and now > last_look_time then
+		const cos = math.clamp(look.Unit:Dot(last_look.Unit), -1, 1)
+		rate = math.acos(cos) / (now - last_look_time)
+	end
+
+	last_look, last_look_time = look, now
+	return rate
+end
+
+--everything we want to stay away from and how far
+const function get_hazards(root: BasePart, distance: number, turning: boolean): { Hazard }
+	local boss_radius = distance * DODGE_RATIO
+	if turning or root.AssemblyLinearVelocity.Magnitude > DANGER_SPEED then
+		boss_radius = distance
+	end
+
+	const hazards: { Hazard } = { { Pos = root.Position, Radius = boss_radius } }
+
+	for model in Bucket do
+		if model.Parent and string.find(model.Name, NYMPH_NAME, 1, true) then
+			const nymph = get_root(model)
+
+			if nymph then
+				table.insert(hazards, { Pos = nymph.Position, Radius = NYMPH_RADIUS })
+			end
+		end
+	end
+
+	return hazards
+end
+
+--walk away from whatever is too close and jump while doing it, true if we moved
+const function dodge(console: Types.Console, hazards: { Hazard }, distance: number): boolean
+	const now = os.clock()
+	if now < next_dodge then
+		return false
+	end
+
+	const start = State.Root.Position
+	local push = Vector3.zero
+
+	for _, hazard in hazards do
+		const away = flat(start - hazard.Pos)
+		const dist = away.Magnitude
+
+		if dist < hazard.Radius then
+			const dir = if dist > 0.1 then away.Unit else Vector3.xAxis
+			push += dir * (hazard.Radius - dist + 1)
+		end
+	end
+
+	if push.Magnitude < 0.1 then
+		return false
+	end
+
+	next_dodge = now + DODGE_COOLDOWN
+	console.Status(nil, "Stick Bug: too close, stepping away")
+
+	const field = FindField(start)
+	const base = push.Unit
+	const reach = distance + ESCAPE_EXTRA
+
+	for _, angle in ESCAPE_ANGLES do
+		const dir = CFrame.Angles(0, math.rad(angle), 0):VectorToWorldSpace(base)
+		const target = start + dir * reach
+		local safe = not field or FindField(target) == field
+
+		if safe then
+			for _, hazard in hazards do
+				if flat(target - hazard.Pos).Magnitude < hazard.Radius then
+					safe = false
+					break
+				end
+			end
+		end
+
+		if safe then
+			Jump()
+			Move(Vector3.new(target.X, start.Y, target.Z), "Stick Bug")
+			return true
+		end
+	end
+
+	--boxed in, a hop is all we can do
+	Jump()
+	return true
+end
+
 --point on the line boss -> player at the configured distance, only walked to, never teleported to
 const function get_standoff(boss_pos: Vector3, distance: number): Vector3
 	const offset = flat(State.Root.Position - boss_pos)
@@ -85,12 +197,12 @@ const function get_standoff(boss_pos: Vector3, distance: number): Vector3
 	return Vector3.new(pos.X, State.Root.Position.Y, pos.Z)
 end
 
-const function build_avoid(context: Types.Context, root: BasePart, distance: number)
+const function build_avoid(context: Types.Context, root: BasePart, distance: number, turning: boolean)
 	const avoid: Types.AvoidMap = context.Avoid or {}
 	context.Avoid = avoid
 
 	local radius = distance * 0.75
-	if root.AssemblyLinearVelocity.Magnitude > DANGER_SPEED then
+	if turning or root.AssemblyLinearVelocity.Magnitude > DANGER_SPEED then
 		radius = distance * 1.25
 	end
 
@@ -140,11 +252,19 @@ const function fight(console: Types.Console, root: BasePart): boolean
 	const distance = StateConfig.stick_bug_dist
 	const min_health = StateConfig.stick_bug_health / 100
 
+	last_look = nil
+
 	while root.Parent and not Context.Cancelled and RunService.Heartbeat:Wait() do
 		if State.Humanoid.Health <= 0 then
 			return false
 		elseif health_fraction() < min_health then
 			return retreat(console)
+		end
+
+		const turning = turn_rate(root) > TURN_RATE
+
+		if StateConfig.stick_bug_dodge and dodge(console, get_hazards(root, distance, turning), distance) then
+			continue
 		end
 
 		const standoff = get_standoff(root.Position, distance)
@@ -160,7 +280,7 @@ const function fight(console: Types.Console, root: BasePart): boolean
 				SkipAvoidMobs = true,
 			}
 
-			build_avoid(options, root, distance)
+			build_avoid(options, root, distance, turning)
 			Farm(options)
 		else
 			--no field to farm in, only keep our distance and let the bees work
