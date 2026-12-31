@@ -244,6 +244,7 @@ end
 
 Config.OnChange("printer_eggs", refresh)
 Config.OnChange("windshrine_amount", refresh)
+Config.OnChange("windshrine_reserve", refresh)
 
 Config.OnChange("windshrine_item", function(value, _, loaded)
 	if not loaded and not WindShrine.FindItem() then
