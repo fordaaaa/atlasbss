@@ -1852,23 +1852,25 @@ const function q(
 	s,
 	t,
 	u,
-	v
+	v,
+	w
 )
-local w = p(r, s, t, 4, false, u, v)
-	local x = 0
+w = w or 4
+	local x = p(r, s, t, w, false, u, v)
+	local y = 0
 
-for y = 1, 12 do
-		const z = s.Position.Y
-		if w or x >= 3 or k(r) or t.Y < z + 3 then
+for z = 1, 12 do
+		const A = s.Position.Y
+		if x or y >= 3 or k(r) or t.Y < A + 3 then
 			break
 		end
 
 l()
-		w = p(r, s, t, 4, false, u, v)
-		x = if s.Position.Y > z + 1 then 0 else x + 1
+		x = p(r, s, t, w, false, u, v)
+		y = if s.Position.Y > A + 1 then 0 else y + 1
 	end
 
-return w
+return x
 end
 
 return {
@@ -14409,41 +14411,81 @@ return ac(ab.Humanoid, ab.Root, ae, 5) and ad(af)
 }
 end a.bJ=function()local ab=a.cache.bJ if not ab then ab={c=aa()}a.cache.bJ=ab end return ab.c end end do local function aa()
 const ab = a.g()
-const ac = Vector3.new(0, 0, 2)
+const ac = a.a()
+.RunService.PreRender
 
-const ad = a.o()
-const ae = ad.Stopped
+const ad = a.o()const ae = ad.Stopped
 const af = ad.MoveTowardFor
 const ag = ad.Jump
 const ah = ad.WaitUntilLanded
+const ai = ad.HorizontalDistanceSquared
 
-const function ai(aj)
+const aj = RaycastParams.new()
+aj.RespectCanCollide = true
+
+const function ak(al)
 task.wait(0.5)
 	return ah(ab.Character, ab.Humanoid)
 end
 
-const function aj(ak)
+const function al(b)
 task.wait(0.2)
-	const al, b = ab.Humanoid, ab.Root
-	return af(al, b, ak, 0.2) and af(al, b, ak + ac, 0.2)
+	const c, d = ab.Humanoid, ab.Root
+
+return af(c, d, b, 0.2)
+		and af(c, d, b + Vector3.new(0, 0, 2), 0.2)
 end
 
-const function ak(al)
-const b, c, d = ab.Character, ab.Humanoid, ab.Root
-	task.wait(0.25)
+const function b(c)
+const d, e, f = ab.Character, ab.Humanoid, ab.Root
+	aj.ExcludeInstances = { d }
 
-if ae(c) then
+const g = os.clock() + 1
+	local h = 1.6666666666666665E-2
+
+while not ae(e) and os.clock() < g do
+		const i = f.Position
+		const j = Vector3.new(c.X - i.X, 0, c.Z - i.Z)
+
+if j.Magnitude < 4 then
+			return true
+		end
+
+const k = j.Unit
+		e:Move(k, false)
+
+if e.FloorMaterial == Enum.Material.Air then
+			break
+		end
+
+const l = math.max(0.1, e.WalkSpeed * math.min(h, 0.05))
+		const m = i + k * l
+
+if not workspace:Raycast(m, Vector3.new(0, -6, 0), aj) then
+			break
+		end
+
+h = ac:Wait()
+	end
+
+if ae(e) then
 		return false
 	end
 
+const i = math.sqrt(ai(f.Position, c))
+	const j = math.max(1, i / math.max(e.WalkSpeed, 1) + 0.5)
+
 ag()
-	return af(c, d, al, 1) and ah(b, c)
+	return af(e, f, c, j)
+		and ah(d, e)
+		and ai(f.Position, c) <= 144
+and f.Position.Y >= c.Y - 6
 end
 
 return {
-	DropWait = ai,
-	TunnelBearDrop = aj,
-	Night = ak,
+	DropWait = ak,
+	TunnelBearDrop = al,
+	Night = b,
 }
 end a.bK=function()local ab=a.cache.bK if not ab then ab={c=aa()}a.cache.bK=ab end return ab.c end end do local function aa()
 const ab = a.g()
@@ -47653,85 +47695,100 @@ const x = ac.Character
 	const y = ac.Humanoid
 	const z = ac.Root
 
-al.WaitUntilLanded(x, y)
-	if c(y) then return false end
+const A = nil
 
-const A = w or s(z.Position, u, ad.cannon, ad.jump_shortcuts)
-	if not A then
-		const B = ac.Notify
-B("No path found", v or "<no name>", { Type = "error" })
+for B = 0, if w then 0 else 2 do
+
+al.WaitUntilLanded(x, y)
+		if c(y) then return false end
+
+const C = w or s(z.Position, u, ad.cannon, ad.jump_shortcuts)
+		if not C then
+			if B == 0 then
+				const D = ac.Notify
+D("No path found", v or "<no name>", { Type = "error" })
 
 if b(z.Position, i.SpawnPos.Value.Position) > 81 then
-			y.Health = 0
-			i.CharacterAdded:Wait()
+					y.Health = 0
+					i.CharacterAdded:Wait()
 
 ac.Context.Cancelled = nil
-		end
+				end
 
 task.wait(1)
-		return false
-	end
+			end
 
-const B = nil
-
-const C = if ad.glider then ah(z.Position, A) else A
-	const D = if B then B.Draw(z.Position, C) else nil
-	local E = true
-
-for F, G in C do
-		if c(y) then
-			E = false
-			break
+return false
 		end
 
-const H = G.Label
-		const I = H == "Jump" or H == "Jump1"
+const D = if ad.glider then ah(z.Position, C) else C
+		const E = if A then A.Draw(z.Position, D) else nil
+		local F = true
 
-if H ~= "" and not I then
-			if ag(H, G.Position) == false then
-				E = false
+for G, H in D do
+			if c(y) then
+				F = false
 				break
 			end
-		else
-			const J = G.Position
-			const K = z.Position.Y
 
-if I then
-				if H == "Jump1" and y.WalkSpeed > 55 then
-					task.wait(0.1)
-				end
+const I = H.Label
+			const J = I == "Jump" or I == "Jump1"
 
-local L
-
-h(function()
-					L = b(z.Position, J)
-					return L > 16 and not c(y) and d(x, y)
-				end, 4)
-
-if c(y) then
-					E = false
+if I ~= "" and not J then
+				if ag(I, H.Position) == false then
+					F = false
 					break
 				end
+			else
+				const K = H.Position
+				const L = z.Position.Y
 
-if L > 16 or math.abs(K - J.Y) > 2 then
-					e()
+if J then
+					if I == "Jump1" and y.WalkSpeed > 55 then
+						task.wait(0.1)
+					end
+
+local M
+
+h(function()
+						M = b(z.Position, K)
+						return M > 16 and not c(y) and d(x, y)
+					end, 4)
+
+if c(y) then
+						F = false
+						break
+					end
+
+if M > 16 or math.abs(L - K.Y) > 2 then
+						e()
+					end
+				end
+
+const M = D[G + 1]
+				const N = M ~= nil and M.Label == "Night"
+				const O = if M and not N then M.Position else nil
+				const P = if N then 1.2 else nil
+
+if not f(y, z, K, O, L, P) then
+					F = false
+					break
 				end
 			end
-
-const L = C[F + 1]
-			if not f(y, z, J, L and L.Position, K) then
-				E = false
-				break
-			end
 		end
-	end
 
 y:Move(Vector3.zero, false)
 
-if B then
-		B.Clear(D)
+if A then
+			A.Clear(E)
+		end
+
+if F or c(y) then
+			return F
+		end
 	end
-	return E
+
+return false
 end
 
 return {
@@ -54416,7 +54473,11 @@ const i = d[g]
 		return false
 	elseif
 		g == "Night Memory Match"
-		and (ao.ClockTime < 19 and ao.ClockTime > 5 or ad.Humanoid.WalkSpeed > 50)
+		and (
+			ao.ClockTime < 19 and ao.ClockTime > 5
+			or ad.Humanoid.WalkSpeed < 29
+			or ad.Humanoid.WalkSpeed > 50
+		)
 	then
 		return false
 	elseif
@@ -56391,8 +56452,8 @@ task.wait(0.1)
 			task.wait(0.2)
 		end
 
-af.WaitUntilLanded(ac.Character, ac.Humanoid)
-		if am.Cancelled or am.Cancelled2 then
+const f = af.WaitUntilLanded(ac.Character, ac.Humanoid)
+		if not f or am.Cancelled or am.Cancelled2 then
 			return false
 		end
 
