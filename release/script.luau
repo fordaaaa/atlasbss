@@ -10763,7 +10763,10 @@ ab.Folder("Webhook Settings", {
 		}),
 		ab.Switch("Send Dapper Bear Shop", "webhook_dappershop", true),
 		ab.Switch("Send Disconnect", "webhook_disconnect", false),
-		ab.TextBox("Disconnect Ping ID", "webhook_disconnect_id", ""),
+		ab.TextBox("Disconnect Ping ID", "webhook_disconnect_id", "", {
+			Indent = true,
+			ShowIf = { Id = "webhook_disconnect" },
+		}),
 	}, { Right = true, Enabled_D = true }),
 
 ab.Folder("Graph Settings", {
@@ -51019,8 +51022,8 @@ if b then
 return if #ai > 0 then table.concat(ai, "\n\n") else nil
 end
 end a.cl=function()local ab=a.cache.cl if not ab then ab={c=aa()}a.cache.cl=ab end return ab.c end end do local function aa()a.b()
+a.g()
 
-const ac = a.g()
 const ad = a.j().State
 
 const ae = a.a()
@@ -51227,7 +51230,7 @@ if z then
 end
 
 return function(w)
-	if not ac.Active or ad.webhook_url == "" or not w and not al.CanSend() then
+	if not al.CanSend() then
 		return
 	end
 
