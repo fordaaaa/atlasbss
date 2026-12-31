@@ -216,11 +216,48 @@ const function RerollCost(rerolls: number, round: number): number
 	return math.floor(base + base * 0.5 * rerolls + 0.5)
 end
 
+export type RBCCombo = { Slots: { { number } } }
+
+--- What a bee in this slot does for the hive combos RoboBearHiveCombos shows,
+--- finishing one beats helping one, and every slot already filled helps
+const function combo_score(
+	options_x: any,
+	options_y: any,
+	combos: { RBCCombo },
+	filled: (number, number) -> boolean
+): number
+	local best = 0
+
+	for _, combo in combos do
+		local has = false
+		local others = 0
+		local missing = 0
+
+		for _, slot in combo.Slots do
+			if slot[1] == options_x and slot[2] == options_y then
+				has = true
+			elseif filled(slot[1], slot[2]) then
+				others += 1
+			else
+				missing += 1
+			end
+		end
+
+		if has then
+			best = math.max(best, if missing == 0 then 20000 else 2000 + others * 100)
+		end
+	end
+	return best
+end
+
 --- Returns the best bee, and if it's the digital bee
 const function ChooseBee(
 	options: { any },
 	preset: string,
-	get_bee: (any) -> (Types.BeeFile?, string?)
+	ranks: { [string]: number }?,
+	get_bee: (any) -> (Types.BeeFile?, string?),
+	combos: { RBCCombo }?,
+	filled: ((number, number) -> boolean)?
 ): (number?, boolean)
 	local best: number?
 	local best_score = -math.huge
@@ -239,7 +276,16 @@ const function ChooseBee(
 
 		--colorless bees have no color type
 		const bee_color = normal_color(color)
-		const score = (bee.Lvl or 0) + (if bee_color == preset then 1000 elseif bee_color == "White" then 500 else 0)
+		--a saved priority beats the hive color
+		const rank = if ranks then ranks[bee.Type] else nil
+		const priority = if rank then 1000000 - rank * 1000 else 0
+		local score = priority
+			+ (bee.Lvl or 0)
+			+ (if bee_color == preset then 1000 elseif bee_color == "White" then 500 else 0)
+
+		if combos and filled and #combos > 0 then
+			score += combo_score(option[1], option[2], combos, filled)
+		end
 
 		if score > best_score then
 			best = i
@@ -324,7 +370,15 @@ const function ChooseUpgrade(
 		end
 
 		if config.rbc_upgrades then
-			score = math.max(score, pollen_score(upgrade, config.rbc_preset))
+			const picked = config.rbc_upgrades_list
+			const custom = picked[name] == true
+
+			--with a custom list only those are bought, an empty list takes any pollen upgrade
+			if custom then
+				score = math.max(score, 500 + pollen_score(upgrade, config.rbc_preset))
+			elseif next(picked) == nil then
+				score = math.max(score, pollen_score(upgrade, config.rbc_preset))
+			end
 		end
 
 		if score > best_score then
@@ -409,6 +463,11 @@ const function ConvertLeft(quest: Types.RBCQuest, progress: { [number]: { number
 	return pollen, honey, only
 end
 
+--- EggTypes.<name>Drive.Capacity, costs are BundleTypes roboBearDriveCost and roboBearGlitchedDriveCost
+const DRIVE_CAPACITY = 5
+--- StatReqs "Earned Gold Cog Amulet" checks RoboChallenges.HighestRound
+const GLITCHED_ROUND = 15
+
 const DRIVES: { [string]: { Tag: string, Item: Types.EggTypeName, Honey: number, Cogs: number } } = {
 	Blue = { Tag = "RBBDrive", Item = "BlueDrive", Honey = 250000, Cogs = 50 },
 	Red = { Tag = "RBRDrive", Item = "RedDrive", Honey = 250000, Cogs = 50 },
@@ -416,12 +475,23 @@ const DRIVES: { [string]: { Tag: string, Item: Types.EggTypeName, Honey: number,
 	Glitched = { Tag = "RBGDrive", Item = "GlitchedDrive", Honey = 1000000, Cogs = 100 },
 }
 
---- Only buys drives you have none of
+const function drive_count(name: string, data: Types.ClientStatCache): number
+	const drive = DRIVES[name]
+	return if drive then data.Eggs[drive.Item] or 0 else 0
+end
+
+--- The game's "Earned Gold Cog Amulet" requirement for the Glitched Drive
+const function GlitchedUnlocked(data: Types.ClientStatCache): boolean
+	const log = data.RoboChallenges
+	return log ~= nil and (log.HighestRound or 0) >= GLITCHED_ROUND
+end
+
+--- Affordable and allowed right now, ignoring what the user selected
 const function CanBuyDrive(name: string, data: Types.ClientStatCache, honey: number): boolean
 	const drive = DRIVES[name]
 	const eggs = data.Eggs
 
-	if not drive or (eggs[drive.Item] or 0) > 0 or (eggs.Cog or 0) < drive.Cogs then
+	if not drive or drive_count(name, data) >= DRIVE_CAPACITY or (eggs.Cog or 0) < drive.Cogs then
 		return false
 	end
 
@@ -432,9 +502,37 @@ const function CanBuyDrive(name: string, data: Types.ClientStatCache, honey: num
 	end
 
 	if name == "Glitched" then
-		return (eggs.RedDrive or 0) >= 5 and (eggs.WhiteDrive or 0) >= 5 and (eggs.BlueDrive or 0) >= 5
+		return GlitchedUnlocked(data)
+			and (eggs.RedDrive or 0) >= 5
+			and (eggs.WhiteDrive or 0) >= 5
+			and (eggs.BlueDrive or 0) >= 5
 	end
 	return true
+end
+
+--- Glitched first. It's also bought when it isn't selected but every selected drive is full,
+--- it needs 5 of each color so those are filled up first anyway
+const function ChooseDrive(data: Types.ClientStatCache, honey: number, selected: { [string]: boolean? }): string?
+	local any = false
+	local all_full = true
+
+	for _, name in { "Blue", "Red", "White" } do
+		if selected[name] then
+			any = true
+			all_full = all_full and drive_count(name, data) >= DRIVE_CAPACITY
+		end
+	end
+
+	if (selected.Glitched or (any and all_full)) and CanBuyDrive("Glitched", data, honey) then
+		return "Glitched"
+	end
+
+	for _, name in { "Blue", "Red", "White" } do
+		if selected[name] and CanBuyDrive(name, data, honey) then
+			return name
+		end
+	end
+	return nil
 end
 
 return {
@@ -459,4 +557,6 @@ return {
 	QuestDone = QuestDone,
 	ConvertLeft = ConvertLeft,
 	CanBuyDrive = CanBuyDrive,
+	ChooseDrive = ChooseDrive,
+	DriveCount = drive_count,
 }

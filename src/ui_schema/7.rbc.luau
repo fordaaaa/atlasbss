@@ -29,6 +29,12 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 		UI.Slider("Minimum Round (Precision)", "rbc_precise_min", 1, 15, 5),
 		UI.Switch("Reroll Bees For Digital", "rbc_reroll_bees", false),
 		UI.Slider("Maximum Rerolls (Bees)", "rbc_reroll_bees_max", 0, 5, 2),
+		UI.Switch(
+			"Prioritize Hive Combos (Bees)",
+			"rbc_hive_combos",
+			true,
+			{ Tooltip = "Picks bees that finish or add to your hive combos before other bees" }
+		),
 		UI.Switch("Kill Gold Cogmowers", "rbc_gold_cog", true),
 		UI.Slider("Maximum Round (Gold Cog)", "rbc_gold_cog_max", 1, 22, 6),
 		UI.Switch("Auto Use Materials", "rbc_materials", false),

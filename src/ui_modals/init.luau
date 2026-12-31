@@ -12,6 +12,8 @@ return {
 	Materials = require("@s/ui_modals/materials"),
 	MemoryMatch = require("@s/ui_modals/memory_match"),
 	Stickers = require("@s/ui_modals/stickers"),
+	RBCBeePriority = require("@s/ui_modals/rbc_bee_priority"),
+	RBCUpgrades = require("@s/ui_modals/rbc_upgrades"),
 
 	Blooms = CreateSettings(Blooms),
 	Lobs = CreateSettings(require("@s/ui_modals/schema/lobs")),
@@ -30,6 +32,9 @@ return {
 		require("@s/ui_modals/schema/memory_match"),
 		Petals,
 		require("@s/ui_modals/schema/priority_tokens"),
+		require("@s/ui_modals/schema/rbc_bee_priority"),
+		require("@s/ui_modals/schema/rbc_materials"),
+		require("@s/ui_modals/schema/rbc_upgrades"),
 		require("@s/ui_modals/schema/smiley"),
 		require("@s/ui_modals/schema/stickers"),
 	},

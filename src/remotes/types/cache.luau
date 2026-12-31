@@ -57,6 +57,8 @@ export type RBCChallenge = {
 
 export type RBCUpgrade = {
 	read MaxStacks: number?,
+	read Description: string?,
+	read Rarity: string?,
 	read BuffMods: {
 		{
 			read Type: string,
@@ -74,7 +76,8 @@ export type BeeFile = {
 }
 
 export type ClientStatCache = {
-	RoboChallenges: { ActiveChallenge: RBCChallenge? }?,
+	RoboChallenges: { ActiveChallenge: RBCChallenge?, HighestRound: number? }?,
+	HiveCombos: { Active: { { Name: string, X: number, Y: number } }? }?,
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
 	Beequips: {

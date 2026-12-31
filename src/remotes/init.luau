@@ -191,6 +191,10 @@ return {
 	BeeTypes = require(ReplicatedStorage.BeeTypes) :: {
 		read Get: (self: any, name: string) -> { read ColorType: string? }?,
 	},
+	HiveCombos = require(ReplicatedStorage.HiveCombos) :: {
+		read Enabled: boolean?,
+		read GetSlots: (name: string, x: number, y: number) -> { { number } }?,
+	},
 	RBCUpgrades = require(ReplicatedStorage.RBCUpgrades) :: {
 		read GetUpgrades: () -> { [string]: Types.RBCUpgrade? },
 	},
