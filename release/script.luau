@@ -2320,233 +2320,249 @@ const r= {
 	East = Vector3.new(1, 0, 0),
 }
 
-const function s()
-	const t = d.Gyro
-	if t then
+local s = false
+
+const function t()
+	if i.MouseBehavior ~= Enum.MouseBehavior.LockCenter and j(true) then
+		s = true
+	end
+end
+
+const function u()
+	if s then
+		s = false
+		j(false)
+	end
+end
+
+const function v()
+	const w = d.Gyro
+	if w then
 		d.Humanoid.AutoRotate = true
-		t:Destroy()
+		w:Destroy()
 		d.Gyro = nil
 	end
 end
 
-const function t()
-	local u = false
-	local v = 0
+const function w()
+	local x = false
+	local y = 0
 
 while h.Heartbeat:Wait() do
 		if d.Status == "farm" then
 			d.StopDig = nil
 
-const w = i.MouseBehavior == Enum.MouseBehavior.LockCenter
-			if u and not w then
-				v = os.clock() + 2
+const z = i.MouseBehavior == Enum.MouseBehavior.LockCenter
+			if x and not z then
+				y = os.clock() + 2
 			end
-			u = w
+			x = z
 
-const x = d.FieldName
-			const y = d.FieldPosition
+const A = d.FieldName
+			const B = d.FieldPosition
 
-if not x or not y then
+if not A or not B then
 				continue
 			end
 
-const z = d.Root
-			const A = z.Position
-			local B, C
+const C = d.Root
+			const D = C.Position
+			local E, F
 
-const D = e.face_bubbles
-			const E = e.face_gbubbles
+const G = e.face_bubbles
+			const H = e.face_gbubbles
 
-if D or E then
-				for F, G in n do
-					if not D and not G.Gold then
+if G or H then
+				for I, J in n do
+					if not G and not J.Gold then
 						continue
 					end
 
-const H = G.Position
+const K = J.Position
 
-if l(H, G, n, F) ~= x then
+if l(K, J, n, I) ~= A then
 						continue
 					end
 
-const I = H.X - A.X
-					const J = H.Z - A.Z
-					const K = I * I + J * J
+const L = K.X - D.X
+					const M = K.Z - D.Z
+					const N = L * L + M * M
 
-if K > 36 and (not C or K > C) then
-						B = H
-						C = K
+if N > 36 and (not F or N > F) then
+						E = K
+						F = N
 					end
 				end
 			end
 
-const F = e.face_balloons
-			const G = e.face_gballoons
+const I = e.face_balloons
+			const J = e.face_gballoons
 
-if (F or G) and k"Tidal Surge"then
-				for H, I in o do
-					if not F and I.Body.BrickColor.Name ~= "Gold" then
+if (I or J) and k"Tidal Surge"then
+				for K, L in o do
+					if not I and L.Body.BrickColor.Name ~= "Gold" then
 						continue
 					end
 
-const J = I.Body.Position
+const M = L.Body.Position
 
-if l(J, I, o, H) ~= x then
+if l(M, L, o, K) ~= A then
 						continue
 					end
 
-const K = J.X - A.X
-					const L = J.Z - A.Z
-					const M = K * K + L * L
+const N = M.X - D.X
+					const O = M.Z - D.Z
+					const P = N * N + O * O
 
-if M > 25 and (not C or M > C) then
-						B = J
-						C = M
+if P > 25 and (not F or P > F) then
+						E = M
+						F = P
 					end
 				end
 			end
 
 if e.face_blooms then
-				for H, I in p do
-					const J = I.Position
+				for K, L in p do
+					const M = L.Position
 
-if l(J, I, p, H) ~= x then
+if l(M, L, p, K) ~= A then
 						continue
 					end
 
-const K = J.X - A.X
-					const L = J.Z - A.Z
-					const M = K * K + L * L
+const N = M.X - D.X
+					const O = M.Z - D.Z
+					const P = N * N + O * O
 
-if M > 36 and (not C or M > C) then
-						B = J
-						C = M
+if P > 36 and (not F or P > F) then
+						E = M
+						F = P
 					end
 				end
 			end
 
 if e.face_fires then
 				if e.face_refresh then
-					local H = false
-					local I
+					local K = false
+					local L
 
-for J, K in q do
-						if not K.Active or K.Dark or l(J, K, q, J) ~= x then
+for M, N in q do
+						if not N.Active or N.Dark or l(M, N, q, M) ~= A then
 							continue
 						end
 
-const L = K.End - os.clock()
-						const M = J.X - A.X
-						const N = J.Z - A.Z
-						const O = M * M + N * N
+const O = N.End - os.clock()
+						const P = M.X - D.X
+						const Q = M.Z - D.Z
+						const R = P * P + Q * Q
 
-if L > 3 and O < 900 then
-							H = true
+if O > 3 and R < 900 then
+							K = true
 						end
 
-if O > 25 then
+if R > 25 then
 							if
-								L < 3
-								and O < 900								and (not C or not I or O < C)
+								O < 3
+								and R < 900								and (not F or not L or R < F)
 							then
-								I = true
-								B = J
-								C = O
-							elseif not C or not I and O < C then
-								I = nil
-								B = J
-								C = O
+								L = true
+								E = M
+								F = R
+							elseif not F or not L and R < F then
+								L = nil
+								E = M
+								F = R
 							end
 						end
 					end
 
-if B and I then
+if E and L then
 						d.StopDig = nil
 					else
-						d.StopDig = H
+						d.StopDig = K
 					end
 				else
-					for H, I in q do
-						if not I.Active or I.Dark or l(H, I, q, H) ~= x then
+					for K, L in q do
+						if not L.Active or L.Dark or l(K, L, q, K) ~= A then
 							continue
 						end
 
-const J = H.X - A.X
-						const K = H.Z - A.Z
-						const L = J * J + K * K
+const M = K.X - D.X
+						const N = K.Z - D.Z
+						const O = M * M + N * N
 
-if L > 25 and (not C or L > C) then
-							B = H
-							C = L
+if O > 25 and (not F or O > F) then
+							E = K
+							F = O
 						end
 					end
 				end
 			end
 
-if not B and e.face_center then
-				const H = y.X - A.X
-				const I = y.Z - A.Z
-				const J = H * H + I * I
+if not E and e.face_center then
+				const K = B.X - D.X
+				const L = B.Z - D.Z
+				const M = K * K + L * L
 
-if J > 36 then
-					B = y
+if M > 36 then
+					E = B
 				end
 			end
 
 if e.face_method ~= "BodyGyro" then
-				s()
+				v()
 			end
 
 if e.face_method == "BodyGyro" then
-				local H = d.Gyro
-				if not H or not H.Parent then
+				local K = d.Gyro
+				if not K or not K.Parent then
+					s = false
 					j(false)
-					H = Instance.new"BodyGyro"
-d.Gyro = H
+					K = Instance.new"BodyGyro"
+d.Gyro = K
 
-H.D = 0
-					H.P = 5000
-					H.Parent = z
+K.D = 0
+					K.P = 5000
+					K.Parent = C
 				end
 
-if B or e.face_direction then
-					const I = if B
-						then B
-						else A + (r[e.face_direction_dir] or r.North)
+if E or e.face_direction then
+					const L = if E
+						then E
+						else D + (r[e.face_direction_dir] or r.North)
 
 d.Humanoid.AutoRotate = false
-					H.MaxTorque = Vector3.new(0, math.huge, 0)
-					H.CFrame = CFrame.new(A, I)
+					K.MaxTorque = Vector3.new(0, math.huge, 0)
+					K.CFrame = CFrame.new(D, L)
 				else
 					d.Humanoid.AutoRotate = true
-					H.MaxTorque = Vector3.new(0, 0, 0)
+					K.MaxTorque = Vector3.new(0, 0, 0)
 				end
-			elseif (B or e.face_direction) and os.clock() >= v then
-				const H = if B
-					then Vector3.new(B.X - A.X, 0, B.Z - A.Z).Unit
+			elseif (E or e.face_direction) and os.clock() >= y then
+				const K = if E
+					then Vector3.new(E.X - D.X, 0, E.Z - D.Z).Unit
 					else r[e.face_direction_dir] or r.North
 
-const I = z.Position
-				const J = I - H * 12 + Vector3.new(0, 8, 0)
+const L = C.Position
+				const M = L - K * 12 + Vector3.new(0, 8, 0)
 
-j(true)
-				const K = workspace.CurrentCamera
-				K.CFrame = CFrame.lookAt(J, I)
+t()
+				const N = workspace.CurrentCamera
+				N.CFrame = CFrame.lookAt(M, L)
 			end
 		else
-			u = false
+			x = false
 			d.StopDig = nil
-			s()
-			j(false)
+			v()
+			u()
 		end
 	end
 end
 
-return function(u)
-	if u and not f.Get"face"then
-		f.Add("face", t)
+return function(x)
+	if x and not f.Get"face"then
+		f.Add("face", w)
 	elseif
-		not u
+		not x
 		and not e.face_balloons
 		and not e.face_gballoons
 		and not e.face_bubbles
@@ -2558,8 +2574,8 @@ return function(u)
 	then
 		f.Cancel"face"
 d.StopDig = false
-		s()
-		j(false)
+		v()
+		u()
 	end
 end
 end a.H=function()local c=a.cache.H if not c then c={c=b()}a.cache.H=c end return c.c end end do local function b()
@@ -9933,6 +9949,11 @@ ab.Folder("Stick Bug", {
 			Indent = true,
 			ShowIf = { Id = "stick_bug" },
 			Tooltip = "Unverified, the real safe distance is not known",
+		}),
+		ab.Switch("Step And Jump Away", "stick_bug_dodge", true, {
+			Indent = true,
+			ShowIf = { Id = "stick_bug" },
+			Tooltip = "Walks away and jumps when the Stick Bug or a nymph gets close, or when the bug turns fast",
 		}),
 		ab.Slider("Retreat Below Health (%)", "stick_bug_health", 10, 90, 50, {
 			Indent = true,
@@ -52692,40 +52713,55 @@ const ak = a.G().Items
 const al = ak.StickBug
 
 const am = a.bW().Move
-const an = a.r()
-const ao = an.Set
-const ap = an.Find
-const aq = a.cd().Farm
+const an = a.o().Jump
+const ao = a.r()
+const ap = ao.Set
+const aq = ao.Find
+const b = a.cd().Farm
 
-const b = "Stick Bug"
-const c = "Stick Nymph"
+const c = "Stick Bug"
+const d = "Stick Nymph"
 
-const d = 20
+const e = 20
 
-const e = 12
+const f = 12
 
-const f = 0.9
+const g = 0.9
 
-const g = 600
+const h = 600
 
-local h = false
+const i = 0.6
 
-const function i(j)
-if not j:IsA"Model"then
+const j = 2
+
+const k = 10
+
+const l = 0.75
+
+const m = { 0, 40, -40, 80, -80, 120, -120}
+
+local n
+local o = 0
+local p = 0
+
+local q = false
+
+const function r(s)
+if not s:IsA"Model"then
 		return nil
 	end
 
-const k = j:FindFirstChild"HumanoidRootPart"or j.PrimaryPart
-	return if k and k:IsA"BasePart"then k else nil
+const t = s:FindFirstChild"HumanoidRootPart"or s.PrimaryPart
+	return if t and t:IsA"BasePart"then t else nil
 end
 
-const function j()
-for k in al do
-		if k.Parent and string.find(k.Name, b, 1, true) then
-			const l = i(k)
+const function s()
+for t in al do
+		if t.Parent and string.find(t.Name, c, 1, true) then
+			const u = r(t)
 
-if l then
-				return k , l
+if u then
+				return t , u
 			end
 		end
 	end
@@ -52733,59 +52769,149 @@ if l then
 return nil, nil
 end
 
-const function k()
-const l = ad.Humanoid
-	return l.Health / math.max(l.MaxHealth, 1)
+const function t()
+const u = ad.Humanoid
+	return u.Health / math.max(u.MaxHealth, 1)
 end
 
-const function l(m)
-return Vector3.new(m.X, 0, m.Z)
+const function u(v)
+return Vector3.new(v.X, 0, v.Z)
 end
 
-const function m(n, o)
-const p = l(ad.Root.Position - n)
-	const q = if p.Magnitude > 0.1 then p.Unit else Vector3.xAxis
-	const r = n + q * o
+const function v(w)
+const x = u(w.CFrame.LookVector)
+	const y = os.clock()
+	local z = 0
 
-return Vector3.new(r.X, ad.Root.Position.Y, r.Z)
-end
-
-const function n(o, p, q)
-	const r= o.Avoid or {}
-	o.Avoid = r
-
-local s = q * 0.75
-	if p.AssemblyLinearVelocity.Magnitude > d then
-		s = q * 1.25
+if n and n.Magnitude > 0.01 and x.Magnitude > 0.01 and y > o then
+		const A = math.clamp(x.Unit:Dot(n.Unit), -1, 1)
+		z = math.acos(A) / (y - o)
 	end
 
-r[p] = s
+n, o = x, y
+	return z
+end
 
-for t in al do
-		if t.Parent and string.find(t.Name, c, 1, true) then
-			const u = i(t)
+const function w(x, y, z)
+local A = y * i
+	if z or x.AssemblyLinearVelocity.Magnitude > e then
+		A = y
+	end
 
-if u then
-				r[u] = e
+const B= { { Pos = x.Position, Radius = A } }
+
+for C in al do
+		if C.Parent and string.find(C.Name, d, 1, true) then
+			const D = r(C)
+
+if D then
+				table.insert(B, { Pos = D.Position, Radius = f })
+			end
+		end
+	end
+
+return B
+end
+
+const function x(y, z, A)
+const B = os.clock()
+	if B < p then
+		return false
+	end
+
+const C = ad.Root.Position
+	local D = Vector3.zero
+
+for E, F in z do
+		const G = u(C - F.Pos)
+		const H = G.Magnitude
+
+if H < F.Radius then
+			const I = if H > 0.1 then G.Unit else Vector3.xAxis
+			D += I * (F.Radius - H + 1)
+		end
+	end
+
+if D.Magnitude < 0.1 then
+		return false
+	end
+
+p = B + l
+	y.Status(nil, "Stick Bug: too close, stepping away")
+
+const E = aq(C)
+	const F = D.Unit
+	const G = A + k
+
+for H, I in m do
+		const J = CFrame.Angles(0, math.rad(I), 0):VectorToWorldSpace(F)
+		const K = C + J * G
+		local L = not E or aq(K) == E
+
+if L then
+			for M, N in z do
+				if u(K - N.Pos).Magnitude < N.Radius then
+					L = false
+					break
+				end
+			end
+		end
+
+if L then
+			an()
+			am(Vector3.new(K.X, C.Y, K.Z), "Stick Bug")
+			return true
+		end
+	end
+
+an()
+	return true
+end
+
+const function y(z, A)
+const B = u(ad.Root.Position - z)
+	const C = if B.Magnitude > 0.1 then B.Unit else Vector3.xAxis
+	const D = z + C * A
+
+return Vector3.new(D.X, ad.Root.Position.Y, D.Z)
+end
+
+const function z(A, B, C, D)
+	const E= A.Avoid or {}
+	A.Avoid = E
+
+local F = C * 0.75
+	if D or B.AssemblyLinearVelocity.Magnitude > e then
+		F = C * 1.25
+	end
+
+E[B] = F
+
+for G in al do
+		if G.Parent and string.find(G.Name, d, 1, true) then
+			const H = r(G)
+
+if H then
+				E[H] = f
 			end
 		end
 	end
 end
 
-const function o(p)
-h = true
-	p.Status(nil, "Stick Bug: low health, retreating to hive")
+const function A(B)
+q = true
+	B.Status(nil, "Stick Bug: low health, retreating to hive")
 
 if not am(aj.SpawnPos.Value.Position, "Hive") then
 		return false
 	end
 
-const q = os.clock() + g
+const C = os.clock() + h
 	while
-		k() < f
-		and j()
+		t() < g
+		and s()
 		and not ae.Cancelled
-		and os.clock() < q
+		and os.clock() < C
 		and ai.Heartbeat:Wait()
 	do
 		if ad.Humanoid.Health <= 0 then
@@ -52793,44 +52919,52 @@ const q = os.clock() + g
 		end
 	end
 
-if k() >= f or not j() then
-		h = false
+if t() >= g or not s() then
+		q = false
 	end
 
 return true
 end
 
-const function p(q, r)
-const s = ag.stick_bug_dist
-	const t = ag.stick_bug_health / 100
+const function B(C, D)
+const E = ag.stick_bug_dist
+	const F = ag.stick_bug_health / 100
 
-while r.Parent and not ae.Cancelled and ai.Heartbeat:Wait() do
+n = nil
+
+while D.Parent and not ae.Cancelled and ai.Heartbeat:Wait() do
 		if ad.Humanoid.Health <= 0 then
 			return false
-		elseif k() < t then
-			return o(q)
+		elseif t() < F then
+			return A(C)
 		end
 
-const u = m(r.Position, s)
-		const v = ap(r.Position)
+const G = v(D) > j
 
-if v and ap(u) == v then
-			q.Status(nil, "Stick Bug: fighting from a safe distance in", v)
-			ao(v, true)
+if ag.stick_bug_dodge and x(C, w(D, E, G), E) then
+			continue
+		end
 
-const w= {
-				Origin = u,
+const H = y(D.Position, E)
+		const I = aq(D.Position)
+
+if I and aq(H) == I then
+			C.Status(nil, "Stick Bug: fighting from a safe distance in", I)
+			ap(I, true)
+
+const J= {
+				Origin = H,
 				Range = 15,
 				SkipAvoidMobs = true,
 			}
 
-n(w, r, s)
-			aq(w)
+z(J, D, E, G)
+			b(J)
 		else
 
-q.Status(nil, "Stick Bug: waiting at a safe distance")
+C.Status(nil, "Stick Bug: waiting at a safe distance")
 
-if (ad.Root.Position - u).Magnitude > 8 and not am(u, "Stick Bug") then
+if (ad.Root.Position - H).Magnitude > 8 and not am(H, "Stick Bug") then
 				return false
 			end
 		end
@@ -52840,26 +52974,26 @@ return true
 end
 
 ac.Add("stick_bug", function()
-	const q, r = j()
+	const C, D = s()
 
-if not q or not r or not ag.stick_bug then
+if not C or not D or not ag.stick_bug then
 		ac.EnabledTasks.stick_bug = nil
-		h = false
+		q = false
 		return true
 	end
 
-const s = ad.Console
+const E = ad.Console
 
-if h and k() < f then
-		return o(s)
+if q and t() < g then
+		return A(E)
 	end
 
-h = false
-	return p(s, r)
+q = false
+	return B(E, D)
 end)
 
 af.OnChange("stick_bug", function()
-	ac.Cancel("stick_bug", ag.stick_bug and j() ~= nil, ad.Task1, "Cancelled", true)
+	ac.Cancel("stick_bug", ag.stick_bug and s() ~= nil, ad.Task1, "Cancelled", true)
 end)
 
 return nil
