@@ -521,6 +521,11 @@ const function play_round(
 		Manager.EnabledTasks.avoid_mobs = true
 	end
 
+	if StateConfig.rbc_dodge_shots then
+		context.RBCDodgeShots = true
+		Manager.EnabledTasks.avoid_mobs = true
+	end
+
 	status(if gold_field then `RBC round {round}: Golden Cogmower in {field}` else `RBC round {round}: {field}`)
 	return "farm"
 end

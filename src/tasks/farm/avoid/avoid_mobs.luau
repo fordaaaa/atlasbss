@@ -4,6 +4,8 @@ const State = require("@s/state")
 const StateConfig = require("@s/core/config").State
 
 const Items = require("@s/listeners/state").Items
+const MechShot = require("@s/features/mech_shot")
+const Walk = require("@s/movement/walk")
 
 --MonsterTypes Cogmower, Cogturret and Golden Cogmower all have AttackRadius = 4.25
 type Found = { Position: Vector3, Distance: number }
@@ -43,18 +45,7 @@ const function collect(bucket: Types.RbcMobsBucket, origin: Vector3, found: { Fo
 	end
 end
 
-Manager.Add("avoid_mobs", function(context)
-	--only for the rbc round that asked for it
-	if not context.RBCAvoidMobs or not StateConfig.rbc_avoid_mobs then
-		Manager.EnabledTasks.avoid_mobs = nil
-		return true
-	end
-
-	const task1 = State.Task1
-	if not task1 or task1.Name ~= "rbc" then
-		return true
-	end
-
+const function avoid_cogs(context: Types.Context, avoid: Types.AvoidMap)
 	const found: { Found } = {}
 	const origin = State.Root.Position
 
@@ -66,19 +57,89 @@ Manager.Add("avoid_mobs", function(context)
 		collect(Items.GoldCog, origin, found)
 	end
 
-	if #found == 0 then
-		return true
-	end
-
 	table.sort(found, function(a: Found, b: Found)
 		return a.Distance < b.Distance
 	end)
 
-	const avoid = context.Avoid or {}
-	context.Avoid = avoid
-
 	for i = 1, math.min(#found, MAX_ZONES) do
 		avoid[snap(found[i].Position)] = AVOID_RADIUS
+	end
+end
+
+--walks out of the zone of the shot that lands first, the toxin slows you so it is better to leave early
+const function step_out(shots: { Types.MechShotData })
+	const root = State.Root
+	const humanoid = State.Humanoid
+	const now = os.clock()
+	const pos = root.Position
+
+	local first: Types.MechShotData? = nil
+	for _, shot in shots do
+		if shot.Land + 0.1 > now and MechShot.FlatDistance(pos, shot.Pos) <= MechShot.ZoneRadius then
+			if not first or shot.Land < first.Land then
+				first = shot
+			end
+		end
+	end
+
+	if not first then
+		return
+	end
+
+	const center = first.Pos
+	local dx, dz = pos.X - center.X, pos.Z - center.Z
+	local length = math.sqrt(dx * dx + dz * dz)
+
+	if length < 0.1 then
+		--standing on the landing spot, any direction works
+		const look = root.CFrame.LookVector
+		dx, dz = look.X, look.Z
+		length = math.max(math.sqrt(dx * dx + dz * dz), 0.01)
+	end
+
+	const out = MechShot.ZoneRadius + MechShot.ExitExtra
+	const target = Vector3.new(center.X + dx / length * out, pos.Y, center.Z + dz / length * out)
+
+	Walk.Jump()
+	Walk.WalkTo(humanoid, root, target, 2.5, false)
+end
+
+Manager.Add("avoid_mobs", function(context)
+	--only for the rbc round that asked for it
+	const cogs = context.RBCAvoidMobs and StateConfig.rbc_avoid_mobs
+	const dodge = context.RBCDodgeShots and StateConfig.rbc_dodge_shots
+
+	if not cogs and not dodge then
+		Manager.EnabledTasks.avoid_mobs = nil
+		return true
+	end
+
+	const task1 = State.Task1
+	if not task1 or task1.Name ~= "rbc" then
+		return true
+	end
+
+	const avoid = context.Avoid or {}
+
+	if cogs then
+		avoid_cogs(context, avoid)
+	end
+
+	if dodge then
+		--these are not part of the zone cap and are not snapped, they are gone in a second
+		const shots = MechShot.Live()
+
+		for _, shot in shots do
+			avoid[shot.Pos] = MechShot.ZoneRadius
+		end
+
+		if #shots > 0 then
+			step_out(shots)
+		end
+	end
+
+	if next(avoid) then
+		context.Avoid = avoid
 	end
 
 	return true

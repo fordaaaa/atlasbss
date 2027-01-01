@@ -66,6 +66,21 @@ export type CogSawData = {
 	read End: number,
 }
 
+export type MechShotEventData = {
+	read MechsquitoID: number,
+	read Pos: Vector3,
+	read HitTime: number,
+}
+
+export type MechShotData = {
+	read Pos: Vector3,
+	--os.clock when it lands
+	read Land: number,
+	read End: number,
+	--the farm step was already cancelled for this one
+	Alerted: boolean?,
+}
+
 export type CoconutEventData = {
 	read Target: Player?,
 	read Friendly: boolean?,
@@ -140,6 +155,7 @@ export type ParticlesState = {
 	Lob: { [number]: Types.LobData? },
 	Bubble: { [number]: BubbleData? },
 	CogSaw: { [CogSawData]: boolean? },
+	MechShot: { [MechShotData]: boolean? },
 	Flame: { [Vector3]: FlameData? },
 
 	CrabCoconut: { [Vector3]: CoconutData? },
@@ -163,6 +179,7 @@ return function(items: Types.ItemsState)
 	items.Lob = {}
 	items.Bubble = {}
 	items.CogSaw = {}
+	items.MechShot = {}
 	items.Flame = {}
 
 	items.CrabCoconut = {}

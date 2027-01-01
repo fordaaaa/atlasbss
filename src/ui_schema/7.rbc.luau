@@ -43,6 +43,12 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 			true,
 			{ Tooltip = "Walks around the cogs while farming, except the gold cogmower it is hunting" }
 		),
+		UI.Switch(
+			"Dodge Mechsquito Shots",
+			"rbc_dodge_shots",
+			true,
+			{ Tooltip = "Steps out of the red circle a Mechsquito shot lands in and keeps farming away from it" }
+		),
 		UI.Switch("Auto Use Materials", "rbc_materials", false),
 		UI.Button("Configure Materials (RBC)", "rbc_materials_open"),
 		UI.Button("Configure Bee Priority", "rbc_beepriority_open"),

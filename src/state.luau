@@ -62,6 +62,7 @@ export type Context = {
 	--rbc mobs
 	RBCAvoidMobs: boolean?,
 	RBCHuntGold: boolean?,
+	RBCDodgeShots: boolean?,
 
 	--puffs
 	OneSprinkler: Vector3?,
