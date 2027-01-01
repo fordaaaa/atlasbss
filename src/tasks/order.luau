@@ -60,6 +60,7 @@ return {
 		"precise_avoid",
 		"precise_maintain",
 		"showers",
+		"meteors",
 		"precise",
 		"duped_smiley",
 		"duped_bear",
