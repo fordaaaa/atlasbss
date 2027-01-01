@@ -250,6 +250,7 @@ return {
 	--for stickers
 	StickerModule = StickerModule,
 	StickerTypes = debug.getupvalue(StickerModule.GetTypes, 1) :: Types.Stickers,
+	HiddenStickers = debug.getupvalue(require(ReplicatedStorage.Stickers.HiddenStickers).ClientInit, 1) :: { Types.HiddenSticker },
 
 	--for the sticker stack, FromData unpacks the packed numbers of a sticker
 	StickerFile = require(ReplicatedStorage.Stickers.StickerFile) :: {
