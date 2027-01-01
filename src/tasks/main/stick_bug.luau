@@ -53,6 +53,8 @@ const DODGE_RATIO = 0.6
 --UNVERIFIED: radians per second above which the boss counts as turning to aim at us (it aims for 3s before a lunge,
 --how fast it turns was not measured)
 const TURN_RATE = 2
+--UNVERIFIED: how far from the standoff point tokens are collected, with 15 most of them were out of reach
+const TOKEN_RANGE = 40
 --how much further than the safe distance a dodge walks
 const ESCAPE_EXTRA = 10
 --never dodge more often than this
@@ -301,7 +303,7 @@ const function fight(console: Types.Console, root: BasePart): boolean
 
 			const options: Types.Context = {
 				Origin = standoff,
-				Range = 15,
+				Range = TOKEN_RANGE,
 				SkipAvoidMobs = true,
 			}
 
