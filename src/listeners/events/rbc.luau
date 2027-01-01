@@ -1,4 +1,5 @@
 const Context = require("@s/state").Context
+const Manager = require("@s/core/manager")
 const Listeners = require("@s/core/listeners")
 const RBC = require("@s/features/rbc")
 const Events = require("@s/remotes").Events
@@ -31,7 +32,9 @@ Listeners.Add(
 	Events.RoboBearRoundStart.OnClientEvent:Connect(function()
 		RBC.Reset()
 		RBC.State.RoundStartedAt = os.clock()
-		Context.Cancelled = true
+		if not Manager.IsPinnedActive() then
+			Context.Cancelled = true
+		end
 	end)
 )
 
@@ -39,7 +42,9 @@ Listeners.Add(
 	"rbc_end",
 	Events.RoboBearRoundEnd.OnClientEvent:Connect(function()
 		RBC.Reset()
-		Context.Cancelled = true
+		if not Manager.IsPinnedActive() then
+			Context.Cancelled = true
+		end
 	end)
 )
 
@@ -48,7 +53,9 @@ Listeners.Add(
 	Events.RoboBearChallengeEnd.OnClientEvent:Connect(function()
 		RBC.Reset()
 		RBC.SetPhase("end", nil, nil, os.clock())
-		Context.Cancelled = true
+		if not Manager.IsPinnedActive() then
+			Context.Cancelled = true
+		end
 	end)
 )
 

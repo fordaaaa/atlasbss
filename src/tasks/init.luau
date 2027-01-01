@@ -123,6 +123,20 @@ const function Start()
 			if running() then
 				table.clear(Context)
 
+				--a pinned task (an active stick bug fight) goes before everything else so nothing starves it
+				const pinned = Manager.GetPinned()
+				if pinned and not IsPlayerFrozen() then
+					-- stylua: ignore start
+					const result = run_task(pinned, false)
+					if result == "farm" then run_fallback() end
+					State.Task1 = nil
+					-- stylua: ignore end
+
+					if not result or result == "farm" or Context.Cancelled then
+						continue
+					end
+				end
+
 				for _, data in Queue do
 					if not running() then
 						break
