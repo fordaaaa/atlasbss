@@ -57514,10 +57514,11 @@ const function as(at, au, av)
 		end
 
 const c = b.Position
-		const d = (c - au).Magnitude
+		const d = Vector3.new(c.X - au.X, 0, c.Z - au.Z)
+		const e = d.Magnitude
 
-if d <= ao then
-			table.insert(av, { Position = c, Distance = d })
+if e <= ao then
+			table.insert(av, { Position = Vector3.new(c.X, au.Y, c.Z), Distance = e })
 		end
 	end
 end
