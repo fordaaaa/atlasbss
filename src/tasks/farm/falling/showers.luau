@@ -6,7 +6,7 @@ const Bucket = require("@s/listeners/state").Items.Shower
 const Route = require("@s/tasks/farm/falling/route")
 
 const function get_target(pos: Vector3, data: Types.ShowerData): (Vector3?, number, number)
-	return pos, math.min(data.Start + 1.75, data.End), 1
+	return pos, data.End - 0.25, 1
 end
 
 Manager.Add("showers", function(context, background: boolean?)

@@ -69,6 +69,12 @@ do -- Tokens
 		end)
 	end
 
+	OnChange("showers", function(value: Types.ConfigValue?)
+		if not value then
+			EnabledTasks.meteors = nil
+		end
+	end)
+
 	const function interrupt()
 		EnabledTasks.interrupt = StateConfig.scorching or StateConfig.pop_star or StateConfig.gummy_star or nil
 	end
