@@ -53371,34 +53371,36 @@ const d = 0.6
 
 const e = 2
 
-const f = 10
+const f = 40
 
-const g = 0.75
+const g = 10
 
-const h = { 0, 40, -40, 80, -80, 120, -120}
+const h = 0.75
 
-local i
-local j = 0
+const i = { 0, 40, -40, 80, -80, 120, -120}
+
+local j
 local k = 0
+local l = 0
 
-local l = false
+local m = false
 
-const function m(n)
-if not n:IsA"Model"then
+const function n(o)
+if not o:IsA"Model"then
 		return nil
 	end
 
-const o = n:FindFirstChild"HumanoidRootPart"or n.PrimaryPart
-	return if o and o:IsA"BasePart"then o else nil
+const p = o:FindFirstChild"HumanoidRootPart"or o.PrimaryPart
+	return if p and p:IsA"BasePart"then p else nil
 end
 
-const function n()
-for o in al do
-		if o.Parent and string.find(o.Name, as, 1, true) then
-			const p = m(o)
+const function o()
+for p in al do
+		if p.Parent and string.find(p.Name, as, 1, true) then
+			const q = n(p)
 
-if p then
-				return o , p
+if q then
+				return p , q
 			end
 		end
 	end
@@ -53406,115 +53408,115 @@ if p then
 return nil, nil
 end
 
-const function o(p, q, r)
-const s = p:FindFirstChild"Config"
-const t = if s then s:FindFirstChild(q) else nil
+const function p(q, r, s)
+const t = q:FindFirstChild"Config"
+const u = if t then t:FindFirstChild(r) else nil
 
-if t and t:IsA"NumberValue"then
-		return t.Value
+if u and u:IsA"NumberValue"then
+		return u.Value
 	end
-	return r
+	return s
 end
 
-const function p()
-const q = ad.Humanoid
-	return q.Health / math.max(q.MaxHealth, 1)
-end
-
-const function q(r)
-return Vector3.new(r.X, 0, r.Z)
+const function q()
+const r = ad.Humanoid
+	return r.Health / math.max(r.MaxHealth, 1)
 end
 
 const function r(s)
-const t = q(s.CFrame.LookVector)
-	const u = os.clock()
-	local v = 0
-
-if i and i.Magnitude > 0.01 and t.Magnitude > 0.01 and u > j then
-		const w = math.clamp(t.Unit:Dot(i.Unit), -1, 1)
-		v = math.acos(w) / (u - j)
-	end
-
-i, j = t, u
-	return v
+return Vector3.new(s.X, 0, s.Z)
 end
 
-const function s(t, u, v)
+const function s(t)
+const u = r(t.CFrame.LookVector)
+	const v = os.clock()
+	local w = 0
 
-const w = if t.Parent
-		then o(t.Parent, "TargetingDistance", au)
+if j and j.Magnitude > 0.01 and u.Magnitude > 0.01 and v > k then
+		const x = math.clamp(u.Unit:Dot(j.Unit), -1, 1)
+		w = math.acos(x) / (v - k)
+	end
+
+j, k = u, v
+	return w
+end
+
+const function t(u, v, w)
+
+const x = if u.Parent
+		then p(u.Parent, "TargetingDistance", au)
 		else au
-	local x = math.max(u * d, w + ax)
-	if v or t.AssemblyLinearVelocity.Magnitude > aw then
-		x = math.max(
-			u,
-			w + o(t.Parent or t, "AttackRadius", av)
+	local y = math.max(v * d, x + ax)
+	if w or u.AssemblyLinearVelocity.Magnitude > aw then
+		y = math.max(
+			v,
+			x + p(u.Parent or u, "AttackRadius", av)
 		)
 	end
 
-const y= { { Pos = t.Position, Radius = x } }
+const z= { { Pos = u.Position, Radius = y } }
 
-for z in al do
-		if z.Parent and string.find(z.Name, at, 1, true) then
-			const A = m(z)
+for A in al do
+		if A.Parent and string.find(A.Name, at, 1, true) then
+			const B = n(A)
 
-if A then
-				const B = o(z, "TargetingDistance", au)
-				table.insert(y, { Pos = A.Position, Radius = B + ax })
+if B then
+				const C = p(A, "TargetingDistance", au)
+				table.insert(z, { Pos = B.Position, Radius = C + ax })
 			end
 		end
 	end
 
-return y
+return z
 end
 
-const function t(u, v, w)
-const x = os.clock()
-	if x < k then
+const function u(v, w, x)
+const y = os.clock()
+	if y < l then
 		return false
 	end
 
-const y = ad.Root.Position
-	local z = Vector3.zero
+const z = ad.Root.Position
+	local A = Vector3.zero
 
-for A, B in v do
-		const C = q(y - B.Pos)
-		const D = C.Magnitude
+for B, C in w do
+		const D = r(z - C.Pos)
+		const E = D.Magnitude
 
-if D < B.Radius then
-			const E = if D > 0.1 then C.Unit else Vector3.xAxis
-			z += E * (B.Radius - D + 1)
+if E < C.Radius then
+			const F = if E > 0.1 then D.Unit else Vector3.xAxis
+			A += F * (C.Radius - E + 1)
 		end
 	end
 
-if z.Magnitude < 0.1 then
+if A.Magnitude < 0.1 then
 		return false
 	end
 
-k = x + g
-	u.Status(nil, "Stick Bug: too close, stepping away")
+l = y + h
+	v.Status(nil, "Stick Bug: too close, stepping away")
 
-const A = aq(y)
-	const B = z.Unit
-	const C = w + f
+const B = aq(z)
+	const C = A.Unit
+	const D = x + g
 
-for D, E in h do
-		const F = CFrame.Angles(0, math.rad(E), 0):VectorToWorldSpace(B)
-		const G = y + F * C
-		local H = not A or aq(G) == A
+for E, F in i do
+		const G = CFrame.Angles(0, math.rad(F), 0):VectorToWorldSpace(C)
+		const H = z + G * D
+		local I = not B or aq(H) == B
 
-if H then
-			for I, J in v do
-				if q(G - J.Pos).Magnitude < J.Radius then
-					H = false
+if I then
+			for J, K in w do
+				if r(H - K.Pos).Magnitude < K.Radius then
+					I = false
 					break
 				end
 			end
 		end
 
-if H then
+if I then
 			an()
-			am(Vector3.new(G.X, y.Y, G.Z), "Stick Bug")
+			am(Vector3.new(H.X, z.Y, H.Z), "Stick Bug")
 			return true
 		end
 	end
@@ -53523,50 +53525,50 @@ an()
 	return true
 end
 
-const function u(v, w)
-const x = q(ad.Root.Position - v)
-	const y = if x.Magnitude > 0.1 then x.Unit else Vector3.xAxis
-	const z = v + y * w
+const function v(w, x)
+const y = r(ad.Root.Position - w)
+	const z = if y.Magnitude > 0.1 then y.Unit else Vector3.xAxis
+	const A = w + z * x
 
-return Vector3.new(z.X, ad.Root.Position.Y, z.Z)
+return Vector3.new(A.X, ad.Root.Position.Y, A.Z)
 end
 
-const function v(w, x, y, z)
-	const A= w.Avoid or {}
-	w.Avoid = A
+const function w(x, y, z, A)
+	const B= x.Avoid or {}
+	x.Avoid = B
 
-local B = y * 0.75
-	if z or x.AssemblyLinearVelocity.Magnitude > aw then
-		B = y * 1.25
+local C = z * 0.75
+	if A or y.AssemblyLinearVelocity.Magnitude > aw then
+		C = z * 1.25
 	end
 
-A[x] = B
+B[y] = C
 
-for C in al do
-		if C.Parent and string.find(C.Name, at, 1, true) then
-			const D = m(C)
+for D in al do
+		if D.Parent and string.find(D.Name, at, 1, true) then
+			const E = n(D)
 
-if D then
-				A[D] = o(C, "TargetingDistance", au) + ax
+if E then
+				B[E] = p(D, "TargetingDistance", au) + ax
 			end
 		end
 	end
 end
 
-const function w(x)
-l = true
-	x.Status(nil, "Stick Bug: low health, retreating to hive")
+const function x(y)
+m = true
+	y.Status(nil, "Stick Bug: low health, retreating to hive")
 
 if not am(aj.SpawnPos.Value.Position, "Hive") then
 		return false
 	end
 
-const y = os.clock() + c
+const z = os.clock() + c
 	while
-		p() < b
-		and n()
+		q() < b
+		and o()
 		and not ae.Cancelled
-		and os.clock() < y
+		and os.clock() < z
 		and ai.Heartbeat:Wait()
 	do
 		if ad.Humanoid.Health <= 0 then
@@ -53574,52 +53576,52 @@ const y = os.clock() + c
 		end
 	end
 
-if p() >= b or not n() then
-		l = false
+if q() >= b or not o() then
+		m = false
 	end
 
 return true
 end
 
-const function x(y, z)
-const A = ag.stick_bug_dist
-	const B = ag.stick_bug_health / 100
+const function y(z, A)
+const B = ag.stick_bug_dist
+	const C = ag.stick_bug_health / 100
 
-i = nil
+j = nil
 
-while z.Parent and not ae.Cancelled and ai.Heartbeat:Wait() do
+while A.Parent and not ae.Cancelled and ai.Heartbeat:Wait() do
 		if ad.Humanoid.Health <= 0 then
 			return false
-		elseif p() < B then
-			return w(y)
+		elseif q() < C then
+			return x(z)
 		end
 
-const C = r(z) > e
+const D = s(A) > e
 
-if ag.stick_bug_dodge and t(y, s(z, A, C), A) then
+if ag.stick_bug_dodge and u(z, t(A, B, D), B) then
 			continue
 		end
 
-const D = u(z.Position, A)
-		const E = aq(z.Position)
+const E = v(A.Position, B)
+		const F = aq(A.Position)
 
-if E and aq(D) == E then
-			y.Status(nil, "Stick Bug: fighting from a safe distance in", E)
-			ap(E, true)
+if F and aq(E) == F then
+			z.Status(nil, "Stick Bug: fighting from a safe distance in", F)
+			ap(F, true)
 
-const F= {
-				Origin = D,
-				Range = 15,
+const G= {
+				Origin = E,
+				Range = f,
 				SkipAvoidMobs = true,
 			}
 
-v(F, z, A, C)
-			ar(F)
+w(G, A, B, D)
+			ar(G)
 		else
 
-y.Status(nil, "Stick Bug: waiting at a safe distance")
+z.Status(nil, "Stick Bug: waiting at a safe distance")
 
-if (ad.Root.Position - D).Magnitude > 8 and not am(D, "Stick Bug") then
+if (ad.Root.Position - E).Magnitude > 8 and not am(E, "Stick Bug") then
 				return false
 			end
 		end
@@ -53629,30 +53631,30 @@ return true
 end
 
 ac.Add("stick_bug", function()
-	const y, z = n()
+	const z, A = o()
 
-if not y or not z or not ag.stick_bug then
+if not z or not A or not ag.stick_bug then
 		ac.EnabledTasks.stick_bug = nil
-		l = false
+		m = false
 		return true
 	end
 
-const A = ad.Console
+const B = ad.Console
 
-if l and p() < b then
-		return w(A)
+if m and q() < b then
+		return x(B)
 	end
 
-l = false
-	return x(A, z)
+m = false
+	return y(B, A)
 end)
 
 ac.SetPinned("stick_bug", function()
-	return ag.stick_bug and ag.stick_bug_protect and n() ~= nil
+	return ag.stick_bug and ag.stick_bug_protect and o() ~= nil
 end)
 
 af.OnChange("stick_bug", function()
-	ac.Cancel("stick_bug", ag.stick_bug and n() ~= nil, ad.Task1, "Cancelled", true)
+	ac.Cancel("stick_bug", ag.stick_bug and o() ~= nil, ad.Task1, "Cancelled", true)
 end)
 
 return nil
