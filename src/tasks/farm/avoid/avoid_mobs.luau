@@ -15,6 +15,10 @@ const COG_ATTACK_RADIUS = 4.25
 --UNVERIFIED: added on top of the attack radius, the cogs walk after you and the path is only re-checked on updates
 const SAFETY_MARGIN = 6
 const AVOID_RADIUS = COG_ATTACK_RADIUS + SAFETY_MARGIN
+--UNVERIFIED: a cog this close makes the player walk away, it is the attack radius plus the time it takes to react
+const FLEE_DISTANCE = COG_ATTACK_RADIUS + 3.5
+--UNVERIFIED: the least it walks per step
+const FLEE_STEP = 6
 --UNVERIFIED: only cogs this close to you are looked at
 const MAX_DISTANCE = 70
 --UNVERIFIED: a lot of zones can close the whole field, only the nearest ones count
@@ -70,6 +74,34 @@ const function avoid_cogs(context: Types.Context, avoid: Types.AvoidMap)
 
 	for i = 1, math.min(#found, MAX_ZONES) do
 		avoid[snap(found[i].Position)] = AVOID_RADIUS
+	end
+
+	--zones only steer the farm targets, a cog that is already close has to be walked away from
+	const nearest = found[1]
+	if nearest and nearest.Distance <= FLEE_DISTANCE then
+		const root = State.Root
+		const pos = root.Position
+		local away = Vector3.zero
+
+		for _, cog in found do
+			if cog.Distance > AVOID_RADIUS then
+				break
+			end
+			const flat = Vector3.new(pos.X - cog.Position.X, 0, pos.Z - cog.Position.Z)
+			if flat.Magnitude > 0.1 then
+				--closer ones push harder
+				away += flat.Unit * (AVOID_RADIUS + 1 - cog.Distance)
+			end
+		end
+
+		if away.Magnitude < 0.1 then
+			const look = root.CFrame.LookVector
+			away = Vector3.new(-look.X, 0, -look.Z)
+		end
+
+		const distance = math.max(FLEE_STEP, AVOID_RADIUS + 2 - nearest.Distance)
+		Walk.Jump()
+		Walk.WalkTo(State.Humanoid, root, pos + away.Unit * distance, 2.5, false)
 	end
 end
 
