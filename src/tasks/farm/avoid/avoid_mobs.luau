@@ -6,6 +6,7 @@ const StateConfig = require("@s/core/config").State
 const Items = require("@s/listeners/state").Items
 const MechShot = require("@s/features/mech_shot")
 const Walk = require("@s/movement/walk")
+const RBCMobsToggle = require("@s/listeners/hooks/rbc_mobs")
 
 --MonsterTypes Cogmower, Cogturret and Golden Cogmower all have AttackRadius = 4.25
 type Found = { Position: Vector3, Distance: number }
@@ -46,11 +47,17 @@ const function collect(bucket: Types.RbcMobsBucket, origin: Vector3, found: { Fo
 end
 
 const function avoid_cogs(context: Types.Context, avoid: Types.AvoidMap)
+	--config actions only run when a value changes, with the default on the hook was never installed
+	--and the cog lists stayed empty, this does nothing when it is already hooked
+	RBCMobsToggle(true)
+
 	const found: { Found } = {}
 	const origin = State.Root.Position
 
 	collect(Items.Cog, origin, found)
 	collect(Items.CogTurret, origin, found)
+	collect(Items.PartyCog, origin, found)
+	collect(Items.PartyCogTurret, origin, found)
 
 	--this one is the target while hunting it
 	if not context.RBCHuntGold then
