@@ -19,6 +19,8 @@ const AVOID_RADIUS = COG_ATTACK_RADIUS + SAFETY_MARGIN
 const FLEE_DISTANCE = COG_ATTACK_RADIUS + 3.5
 --UNVERIFIED: the least it walks per step
 const FLEE_STEP = 6
+--UNVERIFIED: a cog this close can hit before the walk gets away from it, so this one also jumps
+const JUMP_DISTANCE = COG_ATTACK_RADIUS + 1.5
 --UNVERIFIED: only cogs this close to you are looked at
 const MAX_DISTANCE = 70
 --UNVERIFIED: a lot of zones can close the whole field, only the nearest ones count
@@ -82,7 +84,10 @@ const function flee(found: { Found })
 	end
 
 	const distance = math.max(FLEE_STEP, AVOID_RADIUS + 2 - nearest.Distance)
-	Walk.Jump()
+	--only jump when it is about to hit, walking around it is better
+	if nearest.Distance <= JUMP_DISTANCE then
+		Walk.Jump()
+	end
 	Walk.WalkTo(State.Humanoid, root, pos + away.Unit * distance, 2.5, false)
 end
 
@@ -120,7 +125,6 @@ const function step_out(shots: { Types.MechShotData })
 	const out = MechShot.ZoneRadius + MechShot.ExitExtra
 	const target = Vector3.new(center.X + dx / length * out, pos.Y, center.Z + dz / length * out)
 
-	Walk.Jump()
 	Walk.WalkTo(humanoid, root, target, 2.5, false)
 end
 
