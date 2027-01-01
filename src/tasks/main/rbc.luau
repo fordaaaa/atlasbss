@@ -33,6 +33,8 @@ const AMULET_RETRY = 2
 const START_TIMEOUT = 15
 const MAX_START_ATTEMPTS = 4
 const GOLD_COG_TIME = 120
+--UNVERIFIED: how far from the golden cogmower the farm may go, it walks around
+const GOLD_COG_RANGE = 24
 const UNKNOWN_MENU_TIME = 5
 --rounds are 5 minutes
 const CONVERT_LATE_TIME = 210
@@ -494,6 +496,16 @@ const function play_round(
 
 	if field ~= State.FieldName then
 		Field.Set(field, true, true)
+	end
+
+	--the bees only attack what is close, so the farm stays around the golden cogmower while it is alive
+	if gold_field then
+		const model = workspace:FindFirstChild(MONSTER_MODELS["Golden Cogmower"] or "")
+		const part = if model and model:IsA("Model") then model.PrimaryPart else nil
+		if part then
+			context.Origin = part.Position
+			context.Range = GOLD_COG_RANGE
+		end
 	end
 
 	if StateConfig.rbc_mask and round >= StateConfig.rbc_mask_min_round then
