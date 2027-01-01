@@ -41,11 +41,14 @@ const function collect(bucket: Types.RbcMobsBucket, origin: Vector3, found: { Fo
 			continue
 		end
 
+		--the server sends the height of these, it can be far off the ground (seen 7 studs under it), so only the
+		--flat distance counts and the zone is put at the height of the player
 		const position = part.Position
-		const distance = (position - origin).Magnitude
+		const flat = Vector3.new(position.X - origin.X, 0, position.Z - origin.Z)
+		const distance = flat.Magnitude
 
 		if distance <= MAX_DISTANCE then
-			table.insert(found, { Position = position, Distance = distance })
+			table.insert(found, { Position = Vector3.new(position.X, origin.Y, position.Z), Distance = distance })
 		end
 	end
 end
