@@ -24,6 +24,36 @@ const function index_priorities(names: { string }): { [string]: number? }
 	return indexes
 end
 
+--a task that runs before everything else and can't be cancelled by other tasks while it says it is active
+type Pinned = { Name: Types.TaskName, Active: () -> boolean }
+local pinned: Pinned?
+
+const function SetPinned(name: Types.TaskName, active: () -> boolean)
+	pinned = { Name = name, Active = active }
+end
+
+const function IsPinnedActive(): boolean
+	return pinned ~= nil and EnabledTasks[pinned.Name] == true and pinned.Active()
+end
+
+--is this task the pinned one and is it busy right now
+const function is_protected(task: Task?, by: Types.TaskName): boolean
+	return task ~= nil and pinned ~= nil and task.Name == pinned.Name and by ~= pinned.Name and IsPinnedActive()
+end
+
+const function GetPinned(): Task?
+	if not pinned or not IsPinnedActive() then
+		return nil
+	end
+
+	for _, entry in Queue do
+		if entry.Name == pinned.Name then
+			return entry
+		end
+	end
+	return nil
+end
+
 const farm_priorities = index_priorities(Order.farm)
 const main_priorities = index_priorities(Order.main)
 
@@ -140,6 +170,11 @@ const function Cancel(
 
 	local cancel: boolean?
 	if bool then
+		--a pinned task that is busy keeps going, only a main task can be pinned so the farm tasks are unaffected
+		if cancel_key == "Cancelled" and is_protected(task, name) then
+			return
+		end
+
 		const prio = Priorities[name]
 		cancel = if prio then prio <= task.Priority else nil
 	else
@@ -154,6 +189,10 @@ end
 const function CancelTask1(name: Types.TaskName)
 	const t1 = State.Task1
 	const prio = Priorities[name]
+
+	if is_protected(t1, name) then
+		return
+	end
 
 	if t1 and prio and prio < t1.Priority then
 		Context.Cancelled = true
@@ -178,6 +217,9 @@ return {
 	Add = Add,
 	Remove = Remove,
 	SetOrder = SetOrder,
+	SetPinned = SetPinned,
+	GetPinned = GetPinned,
+	IsPinnedActive = IsPinnedActive,
 
 	Cancel = Cancel,
 	CancelTask1 = CancelTask1,

@@ -340,6 +340,11 @@ Manager.Add("stick_bug", function()
 	return fight(console, root)
 end)
 
+--with the setting on an active fight goes first and is not cancelled by other tasks such as rbc
+Manager.SetPinned("stick_bug", function()
+	return StateConfig.stick_bug and StateConfig.stick_bug_protect and find_boss() ~= nil
+end)
+
 --enable when toggled while a stick bug is already spawned
 Config.OnChange("stick_bug", function()
 	Manager.Cancel("stick_bug", StateConfig.stick_bug and find_boss() ~= nil, State.Task1, "Cancelled", true)

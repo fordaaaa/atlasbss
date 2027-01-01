@@ -147,6 +147,11 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 			ShowIf = { Id = "stick_bug" },
 			Tooltip = "Unverified, the real safe distance is not known",
 		}),
+		UI.Switch("Don't Interrupt Stick Bug", "stick_bug_protect", true, {
+			Indent = true,
+			ShowIf = { Id = "stick_bug" },
+			Tooltip = "While a Stick Bug is up its fight goes before everything else (RBC, quests) and is not cancelled by them. They resume when it is gone",
+		}),
 		UI.Switch("Step And Jump Away", "stick_bug_dodge", true, {
 			Indent = true,
 			ShowIf = { Id = "stick_bug" },
