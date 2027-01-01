@@ -58134,173 +58134,177 @@ const am = aj + 3.5
 
 const an = 6
 
-const ao = 70
+const ao = aj + 1.5
 
-const ap = 6
+const ap = 70
 
-const aq = 4
+const aq = 6
 
-const function ar(as)
+const ar = 4
+
+const function as(at)
 return Vector3.new(
-		math.round(as.X / aq) * aq,
-		math.round(as.Y / aq) * aq,
-		math.round(as.Z / aq) * aq
+		math.round(at.X / ar) * ar,
+		math.round(at.Y / ar) * ar,
+		math.round(at.Z / ar) * ar
 	)
 end
 
-const function as(at, au, av)
-	for aw, ax in at do
-		const b = ax.Part
-		if not ax.Alive or not b or not b.Parent then
+const function at(au, av, aw)
+	for ax, b in au do
+		const c = b.Part
+		if not b.Alive or not c or not c.Parent then
 			continue
 		end
 
-const c = b.Position
-		const d = Vector3.new(c.X - au.X, 0, c.Z - au.Z)
-		const e = d.Magnitude
+const d = c.Position
+		const e = Vector3.new(d.X - av.X, 0, d.Z - av.Z)
+		const f = e.Magnitude
 
-if e <= ao then
-			table.insert(av, { Position = Vector3.new(c.X, au.Y, c.Z), Distance = e })
+if f <= ap then
+			table.insert(aw, { Position = Vector3.new(d.X, av.Y, d.Z), Distance = f })
 		end
 	end
-end
-
-const function at(au)
-	const av = au[1]
-	if not av or av.Distance > am then
-		return
-	end
-
-const aw = ad.Root
-	const ax = aw.Position
-	local b = Vector3.zero
-
-for c, d in au do
-		if d.Distance > al then
-			break
-		end
-
-const e = Vector3.new(ax.X - d.Position.X, 0, ax.Z - d.Position.Z)
-		if e.Magnitude > 0.1 then
-
-b += e.Unit * (al + 1 - d.Distance)
-		end
-	end
-
-if b.Magnitude < 0.1 then
-		const c = aw.CFrame.LookVector
-		b = Vector3.new(-c.X, 0, -c.Z)
-	end
-
-const c = math.max(an, al + 2 - av.Distance)
-	ai.Jump()
-	ai.WalkTo(ad.Humanoid, aw, ax + b.Unit * c, 2.5, false)
 end
 
 const function au(av)
-	const aw = ad.Root
-	const ax = ad.Humanoid
-	const b = os.clock()
-	const c = aw.Position
+	const aw = av[1]
+	if not aw or aw.Distance > am then
+		return
+	end
 
-local d
-for e, f in av do
-		if f.Land + 0.1 > b and ah.FlatDistance(c, f.Pos) <= ah.ZoneRadius then
-			if not d or f.Land < d.Land then
-				d = f
+const ax = ad.Root
+	const b = ax.Position
+	local c = Vector3.zero
+
+for d, e in av do
+		if e.Distance > al then
+			break
+		end
+
+const f = Vector3.new(b.X - e.Position.X, 0, b.Z - e.Position.Z)
+		if f.Magnitude > 0.1 then
+
+c += f.Unit * (al + 1 - e.Distance)
+		end
+	end
+
+if c.Magnitude < 0.1 then
+		const d = ax.CFrame.LookVector
+		c = Vector3.new(-d.X, 0, -d.Z)
+	end
+
+const d = math.max(an, al + 2 - aw.Distance)
+
+if aw.Distance <= ao then
+		ai.Jump()
+	end
+	ai.WalkTo(ad.Humanoid, ax, b + c.Unit * d, 2.5, false)
+end
+
+const function av(aw)
+	const ax = ad.Root
+	const b = ad.Humanoid
+	const c = os.clock()
+	const d = ax.Position
+
+local e
+for f, g in aw do
+		if g.Land + 0.1 > c and ah.FlatDistance(d, g.Pos) <= ah.ZoneRadius then
+			if not e or g.Land < e.Land then
+				e = g
 			end
 		end
 	end
 
-if not d then
+if not e then
 		return
 	end
 
-const e = d.Pos
-	local f, g = c.X - e.X, c.Z - e.Z
-	local h = math.sqrt(f * f + g * g)
+const f = e.Pos
+	local g, h = d.X - f.X, d.Z - f.Z
+	local i = math.sqrt(g * g + h * h)
 
-if h < 0.1 then
+if i < 0.1 then
 
-const i = aw.CFrame.LookVector
-		f, g = i.X, i.Z
-		h = math.max(math.sqrt(f * f + g * g), 0.01)
+const j = ax.CFrame.LookVector
+		g, h = j.X, j.Z
+		i = math.max(math.sqrt(g * g + h * h), 0.01)
 	end
 
-const i = ah.ZoneRadius + ah.ExitExtra
-	const j = Vector3.new(e.X + f / h * i, c.Y, e.Z + g / h * i)
+const j = ah.ZoneRadius + ah.ExitExtra
+	const k = Vector3.new(f.X + g / i * j, d.Y, f.Z + h / i * j)
 
-ai.Jump()
-	ai.WalkTo(ax, aw, j, 2.5, false)
+ai.WalkTo(b, ax, k, 2.5, false)
 end
 
-const function av(aw, ax)
+const function aw(ax, b)
 
 ag(true)
 
-const b= {}
-	const c = ad.Root.Position
+const c= {}
+	const d = ad.Root.Position
 
-as(af.Cog, c, b)
-	as(af.CogTurret, c, b)
-	as(af.PartyCog, c, b)
-	as(af.PartyCogTurret, c, b)
+at(af.Cog, d, c)
+	at(af.CogTurret, d, c)
+	at(af.PartyCog, d, c)
+	at(af.PartyCogTurret, d, c)
 
-if not aw.RBCHuntGold then
-		as(af.GoldCog, c, b)
+if not ax.RBCHuntGold then
+		at(af.GoldCog, d, c)
 	end
 
-if #b == 0 then
+if #c == 0 then
 		return
 	end
 
-table.sort(b, function(d, e)
-		return d.Distance < e.Distance
+table.sort(c, function(e, f)
+		return e.Distance < f.Distance
 	end)
 
-for d = 1, math.min(#b, ap) do
-		ax[ar(b[d].Position)] = al
+for e = 1, math.min(#c, aq) do
+		b[as(c[e].Position)] = al
 	end
 
-at(b)
+au(c)
 end
 
-ac.Add("avoid_cogs", function(aw)
+ac.Add("avoid_cogs", function(ax)
 
-const ax = aw.RBCAvoidMobs and ae.rbc_avoid_mobs
-	const b = aw.RBCDodgeShots and ae.rbc_dodge_shots
+const b = ax.RBCAvoidMobs and ae.rbc_avoid_mobs
+	const c = ax.RBCDodgeShots and ae.rbc_dodge_shots
 
-if not ax and not b then
+if not b and not c then
 		ac.EnabledTasks.avoid_cogs = nil
 		return true
 	end
 
-const c = ad.Task1
-	if not c or c.Name ~= "rbc" then
+const d = ad.Task1
+	if not d or d.Name ~= "rbc" then
 		return true
 	end
 
-const d = aw.Avoid or {}
-
-if ax then
-		av(aw, d)
-	end
+const e = ax.Avoid or {}
 
 if b then
+		aw(ax, e)
+	end
 
-const e = ah.Live()
+if c then
 
-for f, g in e do
-			d[g.Pos] = ah.ZoneRadius
+const f = ah.Live()
+
+for g, h in f do
+			e[h.Pos] = ah.ZoneRadius
 		end
 
-if #e > 0 then
-			au(e)
+if #f > 0 then
+			av(f)
 		end
 	end
 
-if next(d) then
-		aw.Avoid = d
+if next(e) then
+		ax.Avoid = e
 	end
 
 return true
