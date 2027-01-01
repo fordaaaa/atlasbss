@@ -209,7 +209,7 @@ const function on_event(name: string, t: unknown): ...unknown
 			}
 
 			MechShots[shot] = true
-			EnabledTasks.avoid_mobs = true
+			EnabledTasks.avoid_cogs = true
 
 			--only cancel when it can reach us, the avoid task steps out of it
 			if State.Status == "farm" and MechShot.Threatens(shot) then

@@ -53,6 +53,7 @@ return {
 		"farm_graph_status",
 		"combo",
 		"avoid_mobs",
+		"avoid_cogs",
 		"sprinklers",
 		"materials",
 		"xflame",
