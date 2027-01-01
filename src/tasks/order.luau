@@ -13,6 +13,7 @@ return {
 		"mondo",
 		"vicious",
 		"stick_bug",
+		"stick_bug_start",
 		"sprouts",
 		"puffshrooms",
 		"interrupt",

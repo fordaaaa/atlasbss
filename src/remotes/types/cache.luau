@@ -87,6 +87,7 @@ export type ClientStatCache = {
 	},
 	Collectors: { string },
 	Eggs: { [Types.EggTypeName]: number? },
+	Flags: { string }?,
 	EquippedParachute: string,
 	EquippedSprinkler: string,
 	Groups: { number },

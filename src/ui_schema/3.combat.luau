@@ -129,7 +129,18 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 
 	UI.Folder("Stick Bug", {
 		UI.Switch("Auto Fight Stick Bug", "stick_bug", false, {
-			Tooltip = "Walks near an active Stick Bug and keeps a distance. Start the challenge yourself",
+			Tooltip = "Walks near an active Stick Bug and keeps a distance. Start the challenge yourself or with the switches below",
+		}),
+		UI.Switch("Auto Start With Free Entry", "stick_bug_free", false, {
+			Tooltip = "Talks to Stick Bug to start the challenge when the free entry (once every 36 hours) is ready. Needs the Translator",
+		}),
+		UI.Switch("Auto Start With Tickets", "stick_bug_tickets", false, {
+			Tooltip = "Pays 50 Tickets for the challenge while the free entry is on cooldown. Never spends Tickets when off",
+		}),
+		UI.Slider("Keep Tickets", "stick_bug_keep_tickets", 0, 5000, 0, {
+			Indent = true,
+			ShowIf = { Id = "stick_bug_tickets" },
+			Tooltip = "Never pays if it would leave fewer Tickets than this",
 		}),
 		UI.Slider("Safe Distance (studs)", "stick_bug_dist", 10, 80, 40, {
 			Indent = true,
