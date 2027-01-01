@@ -14,6 +14,7 @@ const StateHooks = require("@s/listeners/state")
 const Hooks = StateHooks.List
 const Items = StateHooks.Items
 
+const MechShot = require("@s/features/mech_shot")
 const Puffshrooms = require("@s/features/puffshrooms")
 const EnabledTasks = Manager.EnabledTasks
 const CancelTask1 = Manager.CancelTask1
@@ -23,6 +24,7 @@ const Showers = Items.Shower
 const Lobs = Items.Lob
 const Bubbles = Items.Bubble
 const CogSaws = Items.CogSaw
+const MechShots = Items.MechShot
 const Flames = Items.Flame
 
 const CrabCoconuts = Items.CrabCoconut
@@ -190,6 +192,33 @@ const function on_event(name: string, t: unknown): ...unknown
 
 		if State.Status == "farm" and t1 and t1.Name == "rbc" then
 			Context.Cancelled2 = true
+		end
+	elseif name == "MechsquitoShot" then
+		--Mechsquitos and Mega Mechsquitos both use this FX
+		const data = t :: Types.MechShotEventData
+		const land = clock() + math.max(0, data.HitTime - server_time.Value)
+
+		const t1 = State.Task1
+		if Context.RBCDodgeShots and StateConfig.rbc_dodge_shots and t1 and t1.Name == "rbc" then
+			const shot: Types.MechShotData = {
+				Pos = data.Pos,
+				Land = land,
+				--the blast lasts 0.5s
+				End = land + 0.6,
+			}
+
+			MechShots[shot] = true
+			EnabledTasks.avoid_mobs = true
+
+			--only cancel when it can reach us, the avoid task steps out of it
+			if State.Status == "farm" and MechShot.Threatens(shot) then
+				shot.Alerted = true
+				Context.Cancelled2 = true
+			end
+		end
+
+		if StateConfig.hide_particles then
+			return
 		end
 	elseif name == "FallingCoconut" then
 		const data = t :: Types.CoconutEventData
