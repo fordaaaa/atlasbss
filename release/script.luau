@@ -4452,39 +4452,67 @@ for G, H in F do
 	E[H] = debug.getupvalue(I.Init, 1)
 end
 
-const function G()
-	for H, I in E do
-		for J, K in I do
-			const L = K.Model.Name
-			const M = string.find(L, "Party")
-			const N = string.find(L, "Gold")
+const G = {
+	Cogmower = s,
+	Cogturret = t,
+	Mechsquito = u,
+	["Mega Mechsquito"] = v,
+}
 
-const O = (
-				string.find(L, "Cogmower") and (N and r or (M and w) or s)
-				or string.find(L, "Cogturret") and (M and x or t)
-				or string.find(L, "Mechsquito") and (M and y or u)
-				or string.find(L, "Mega Mechsquito") and (M and z or v)
+const function H()
+	const I = workspace:FindFirstChild"Gold Cogmower"
+const J = if I and I:IsA"Model"then I.PrimaryPart else nil
+
+for K, L in g.FlyingEntitiesByID do
+		const M = G[L.TypeName]
+		if not M or q[K] then
+			continue
+		end
+
+const N = L.Part
+		const O = J ~= nil and N ~= nil and (N.Position - J.Position).Magnitude < 4
+		const P= if O and M == s then r else M
+
+P[K] = L
+		q[K] = P
+	end
+end
+
+const function I()
+	H()
+
+for J, K in E do
+		for L, M in K do
+			const N = M.Model.Name
+			const O = string.find(N, "Party")
+			const P = string.find(N, "Gold")
+
+const Q = (
+				string.find(N, "Cogmower") and (P and r or (O and w) or s)
+				or string.find(N, "Cogturret") and (O and x or t)
+				or string.find(N, "Mechsquito") and (O and y or u)
+				or string.find(N, "Mega Mechsquito") and (O and z or v)
 			)
 
-if O then
-				const P = K.Entity.ID
+if Q then
+				const R = M.Entity.ID
 
-O[P] = K.Entity
-				q[P] = O
+Q[R] = M.Entity
+				q[R] = Q
 			end
 		end
 	end
 end
 
-return function(H)
+return function(J)
 	if m and n and o and p then
-		const I = isfunctionhooked(m)
+		const K = isfunctionhooked(m)
 
-if not H then
-			if I then
-				for J, K in { m, n, o, p } do
-					restorefunction(K)
-					k[K] = nil
+if not J then
+			if K then
+				for L, M in { m, n, o, p } do
+					restorefunction(M)
+					k[M] = nil
 				end
 			end
 
@@ -4500,8 +4528,8 @@ table.clear(w)
 			table.clear(x)
 			table.clear(y)
 			table.clear(z)
-		elseif not I then
-			G()
+		elseif not K then
+			I()
 
 hookfunction(m, newcclosure(A))
 			k[m] = true
