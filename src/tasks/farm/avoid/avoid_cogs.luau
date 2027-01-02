@@ -8,7 +8,6 @@ const Remotes = require("@s/remotes")
 const Walk = require("@s/movement/walk")
 
 const Services = require("@s/services")
-const Heartbeat = Services.RunService.Heartbeat
 
 --measured in a live round: a cogmower hits for 25 about every 1.1 seconds, the hits came with the cog up to
 --5.4 studs away, it walks 12 studs/s and the player 37 studs/s, so walking away always works
@@ -130,14 +129,51 @@ Manager.Add("avoid_cogs", function(context)
 	return true
 end, { "NoField" })
 
---the walks are only looked at between steps, so a cog that gets close stops the walk on the next frame
+--measured: the farm walk kept going toward a cog, stopped at 7 studs, walked away and came back again, so a hard
+--circle is kept around the cogs, the walk may go along it but not into it
+const BARRIER = DANGER + 4
+
+--runs just before the physics step, after the farm set where to walk this frame
 Tasks.Add("avoid_cogs", function()
-	while Heartbeat:Wait() do
-		if State.Active and State.Humanoid.Health > 0 and in_rbc() and State.Status == "farm" then
-			const found = find_cogs(State.Root.Position)
-			if found[1] and found[1].Distance <= DANGER then
-				Context.Cancelled2 = true
+	while Services.RunService.PreSimulation:Wait() do
+		if not (State.Active and State.Humanoid.Health > 0 and in_rbc() and State.Status == "farm") then
+			continue
+		end
+
+		const root = State.Root
+		const found = find_cogs(root.Position)
+		const nearest = found[1]
+		if not nearest or nearest.Distance > BARRIER then
+			continue
+		end
+
+		const pos = root.Position
+		const to_cog = Vector3.new(nearest.Position.X - pos.X, 0, nearest.Position.Z - pos.Z)
+		if to_cog.Magnitude < 0.1 then
+			continue
+		end
+		const toward = to_cog.Unit
+
+		--the walk is looked at again with the zones when a cog is this close
+		if nearest.Distance <= DANGER then
+			Context.Cancelled2 = true
+		end
+
+		const humanoid = State.Humanoid
+		local direction = humanoid.MoveDirection
+		direction = Vector3.new(direction.X, 0, direction.Z)
+
+		--only the part going into the cog is taken away, the rest of the walk goes on
+		const into = direction:Dot(toward)
+		if into > 0 or nearest.Distance <= DANGER then
+			local steer = direction - toward * math.max(into, 0)
+			if nearest.Distance <= DANGER then
+				steer -= toward
 			end
+			if steer.Magnitude < 0.1 then
+				steer = -toward
+			end
+			humanoid:Move(steer.Unit, false)
 		end
 	end
 end)
