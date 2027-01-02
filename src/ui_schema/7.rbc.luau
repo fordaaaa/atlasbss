@@ -15,6 +15,22 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 			"White",
 			"Glitched",
 		}, nil, { Drives = true, Multiple = true }),
+		UI.Dropdown(
+			"Drives To Use",
+			"rbc_use_drives",
+			{
+				"Blue",
+				"Red",
+				"White",
+				"Glitched",
+			},
+			nil,
+			{
+				Drives = true,
+				Multiple = true,
+				Tooltip = "Uses the chosen drives you own once a Digital bee has been picked in the run, so they are added to it",
+			}
+		),
 		UI.Switch("Quit When Reached Round", "rbc_quit_at_round", false),
 		UI.Switch(
 			"Disable RBC When Reached Round",

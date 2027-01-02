@@ -36,6 +36,8 @@ const GOLD_COG_TIME = 240
 const MAX_START_ATTEMPTS = 4
 --UNVERIFIED: how far from the golden cogmower the farm may go, it walks around
 const GOLD_COG_RANGE = 24
+--onyx farms within 44 studs of the cog it hunts, the circle keeping it away from the cog is about 13
+const COG_HUNT_RANGE = 44
 const UNKNOWN_MENU_TIME = 5
 --rounds are 5 minutes
 const CONVERT_LATE_TIME = 210
@@ -173,6 +175,19 @@ const function choose_quest(challenge: Types.RBCChallenge)
 	else
 		Event.RoboBearQuestSelect(choice)
 	end
+end
+
+--- If a Digital bee is in the hive of this run
+const function digital_selected(data: Types.ClientStatCache, challenge: Types.RBCChallenge): boolean
+	for x, column in challenge.ActiveBees or {} do
+		for y in column do
+			const bee = Remotes.StatTools.GetBeeFile(data, x, y)
+			if bee and bee.Type == "Digital" then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 const function digital_inactive(data: Types.ClientStatCache, challenge: Types.RBCChallenge): boolean
@@ -313,6 +328,29 @@ end
 
 --the last attempt per drive, a retry needs time or a changed amount
 const drive_tries: { [string]: { At: number, Count: number }? } = {}
+--the game has a cooldown between uses of an item
+const DRIVE_USE_DELAY = 1.3
+local drive_used_at = 0
+
+--- Uses one owned drive of the chosen colors, only once a Digital bee is in the hive of this run so the drive is added to it
+const function use_drive(data: Types.ClientStatCache, challenge: Types.RBCChallenge): boolean
+	const selected = StateConfig.rbc_use_drives
+	const now = os.clock()
+	if next(selected) == nil or now - drive_used_at < DRIVE_USE_DELAY or not digital_selected(data, challenge) then
+		return false
+	end
+
+	for _, name in { "Red", "White", "Blue", "Glitched" } do
+		if selected[name] and RBC.DriveCount(name, data) > 0 then
+			drive_used_at = now
+			status(`Using a {name} Drive`)
+			Event.PlayerActivesCommand({ Name = `{name}Drive` :: any })
+			return true
+		end
+	end
+	return false
+end
+
 const function buy_drive(data: Types.ClientStatCache): boolean
 	const name = RBC.ChooseDrive(data, Player.CoreStats.Honey.Value, StateConfig.rbc_buy_drives)
 	if not name then
@@ -451,6 +489,46 @@ const function convert_for_round(
 	return run_convert(context)
 end
 
+--- True when only cogmower kills are left, the pollen and the other tasks come first like the game lists them
+const function only_cog_kills_left(quest: Types.RBCQuest, progress: { [number]: { number } }): boolean
+	local kills = false
+	for i, task in quest.Tasks do
+		const done = progress[i]
+		if done and done[1] >= 1 then
+			continue
+		end
+
+		if task.Type == "Defeat Monsters" and task.MonsterType == "Cogmower" then
+			kills = true
+		else
+			return false
+		end
+	end
+	return kills
+end
+
+--- The nearest living cogmower that stands in a field, the bees can only reach what is near the farm
+const function nearest_cog_in_field(): (string?, Vector3?)
+	const origin = State.Root.Position
+	local best_field, best_position
+	local best_distance = math.huge
+
+	for _, entity in Remotes.FlyingEntitiesByID :: { [number]: Types.Entity } do
+		const part = entity.Part
+		if entity.TypeName ~= "Cogmower" or not entity.Alive or not part or not part.Parent then
+			continue
+		end
+
+		const position = part.Position
+		const distance = math.sqrt((position.X - origin.X) ^ 2 + (position.Z - origin.Z) ^ 2)
+		const field = if distance < best_distance then Field.Find(position) else nil
+		if field and field_available(field) then
+			best_field, best_position, best_distance = field, position, distance
+		end
+	end
+	return best_field, best_position
+end
+
 const function play_round(
 	context: Types.Context,
 	data: Types.ClientStatCache,
@@ -484,11 +562,27 @@ const function play_round(
 		return false
 	end
 
+	if use_drive(data, challenge) then
+		wait_for(DRIVE_USE_DELAY)
+		return false
+	end
+
 	if not equip(round) or not convert_for_round(context, quest, progress) then
 		return false
 	end
 
-	const field = gold_field or RBC.ChooseField(quest, progress, StateConfig.rbc_preset, field_options)
+	local field: string? = gold_field or RBC.ChooseField(quest, progress, StateConfig.rbc_preset, field_options)
+
+	--only the cogmower kills are left, go to the field of the nearest one
+	local hunt_position: Vector3? = nil
+	if not gold_field and only_cog_kills_left(quest, progress) then
+		const cog_field, cog_position = nearest_cog_in_field()
+		if cog_field then
+			field = cog_field
+			hunt_position = cog_position
+		end
+	end
+
 	if not field then
 		notify("No unlocked field works for this quest")
 		return false
@@ -506,6 +600,11 @@ const function play_round(
 			context.Origin = part.Position
 			context.Range = GOLD_COG_RANGE
 		end
+	end
+
+	if hunt_position then
+		context.Origin = hunt_position
+		context.Range = COG_HUNT_RANGE
 	end
 
 	if StateConfig.rbc_mask and round >= StateConfig.rbc_mask_min_round then
