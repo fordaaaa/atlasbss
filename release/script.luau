@@ -58779,127 +58779,159 @@ const ag = a.d()
 const ah = a.o()
 
 const ai = a.a()
-const aj = ai.RunService.Heartbeat
 
-const ak = 6
+const aj = 6
 
-const al = 0.5
+const ak = 0.5
 
-const am = ak + 3
+const al = aj + 3
 
-const an = ak + 5
+const am = aj + 5
 
-const ao = 8
+const an = 8
 
-const ap = 4
+const ao = 4
 
-const aq = 6
+const ap = 6
 
-const ar = 60
+const aq = 60
 
-const function as(at)
+const function ar(as)
 return Vector3.new(
-		math.round(at.X / ap) * ap,
-		math.round(at.Y / ap) * ap,
-		math.round(at.Z / ap) * ap
+		math.round(as.X / ao) * ao,
+		math.round(as.Y / ao) * ao,
+		math.round(as.Z / ao) * ao
 	)
 end
 
-const function at(au)
-const av= {}
+const function as(at)
+const au= {}
 
-for aw, ax in ag.FlyingEntitiesByID do
-		const ay = ax.Part
-		if ax.TypeName ~= "Cogmower" or not ax.Alive or not ay or not ay.Parent then
+for av, aw in ag.FlyingEntitiesByID do
+		const ax = aw.Part
+		if aw.TypeName ~= "Cogmower" or not aw.Alive or not ax or not ax.Parent then
 			continue
 		end
 
-const b = ay.Position
-		local c = math.sqrt((b.X - au.X) ^ 2 + (b.Z - au.Z) ^ 2)
-		local d = b
+const ay = ax.Position
+		local b = math.sqrt((ay.X - at.X) ^ 2 + (ay.Z - at.Z) ^ 2)
+		local c = ay
 
-const e = ax.PosNext
-		const f = ax.Movespeed
-		if ax.Moving and e and f then
-			const g = Vector3.new(e.X - b.X, 0, e.Z - b.Z)
-			if g.Magnitude > 0.1 then
-				d = b + g.Unit * math.min(g.Magnitude, f * al)
-				c = math.min(c, math.sqrt((d.X - au.X) ^ 2 + (d.Z - au.Z) ^ 2))
+const d = aw.PosNext
+		const e = aw.Movespeed
+		if aw.Moving and d and e then
+			const f = Vector3.new(d.X - ay.X, 0, d.Z - ay.Z)
+			if f.Magnitude > 0.1 then
+				c = ay + f.Unit * math.min(f.Magnitude, e * ak)
+				b = math.min(b, math.sqrt((c.X - at.X) ^ 2 + (c.Z - at.Z) ^ 2))
 			end
 		end
 
-if c <= ar then
-			table.insert(av, { Position = Vector3.new(b.X, au.Y, b.Z), Distance = c })
+if b <= aq then
+			table.insert(au, { Position = Vector3.new(ay.X, at.Y, ay.Z), Distance = b })
 		end
 	end
 
-table.sort(av, function(aw, ax)
-		return aw.Distance < ax.Distance
+table.sort(au, function(av, aw)
+		return av.Distance < aw.Distance
 	end)
-	return av
+	return au
 end
 
-const function au()
-const av = ae.Task1
-	return av ~= nil and av.Name == "rbc"
+const function at()
+const au = ae.Task1
+	return au ~= nil and au.Name == "rbc"
 end
 
-const function av(aw)
-	const ax = ae.Root
-	const ay = ax.Position
-	local b = Vector3.zero
+const function au(av)
+	const aw = ae.Root
+	const ax = aw.Position
+	local ay = Vector3.zero
 
-for c, d in aw do
-		if d.Distance > an then
+for b, c in av do
+		if c.Distance > am then
 			break
 		end
 
-const e = Vector3.new(ay.X - d.Position.X, 0, ay.Z - d.Position.Z)
-		if e.Magnitude > 0.1 then
+const d = Vector3.new(ax.X - c.Position.X, 0, ax.Z - c.Position.Z)
+		if d.Magnitude > 0.1 then
 
-b += e.Unit * (an + 1 - d.Distance)
+ay += d.Unit * (am + 1 - c.Distance)
 		end
 	end
 
-if b.Magnitude < 0.1 then
-		const c = ax.CFrame.LookVector
-		b = Vector3.new(-c.X, 0, -c.Z)
+if ay.Magnitude < 0.1 then
+		const b = aw.CFrame.LookVector
+		ay = Vector3.new(-b.X, 0, -b.Z)
 	end
 
-const c = math.max(ao, an + 2 - aw[1].Distance)
-	ah.WalkTo(ae.Humanoid, ax, ay + b.Unit * c, 2.5, false)
+const b = math.max(an, am + 2 - av[1].Distance)
+	ah.WalkTo(ae.Humanoid, aw, ax + ay.Unit * b, 2.5, false)
 end
 
-ac.Add("avoid_cogs", function(aw)
-	if not au() then
+ac.Add("avoid_cogs", function(av)
+	if not at() then
 		return true
 	end
 
-const ax = at(ae.Root.Position)
-	if #ax == 0 then
+const aw = as(ae.Root.Position)
+	if #aw == 0 then
 		return true
 	end
 
-const ay = aw.Avoid or {}
-	for b = 1, math.min(#ax, aq) do
-		ay[as(ax[b].Position)] = an
+const ax = av.Avoid or {}
+	for ay = 1, math.min(#aw, ap) do
+		ax[ar(aw[ay].Position)] = am
 	end
-	aw.Avoid = ay
+	av.Avoid = ax
 
-if ax[1].Distance <= am then
-		av(ax)
+if aw[1].Distance <= al then
+		au(aw)
 	end
 
 return true
 end, { "NoField" })
 
+const av = al + 4
+
 ad.Add("avoid_cogs", function()
-	while aj:Wait() do
-		if ae.Active and ae.Humanoid.Health > 0 and au() and ae.Status == "farm" then
-			const aw = at(ae.Root.Position)
-			if aw[1] and aw[1].Distance <= am then
-				af.Cancelled2 = true
+	while ai.RunService.PreSimulation:Wait() do
+		if not (ae.Active and ae.Humanoid.Health > 0 and at() and ae.Status == "farm") then
+			continue
+		end
+
+const aw = ae.Root
+		const ax = as(aw.Position)
+		const ay = ax[1]
+		if not ay or ay.Distance > av then
+			continue
+		end
+
+const b = aw.Position
+		const c = Vector3.new(ay.Position.X - b.X, 0, ay.Position.Z - b.Z)
+		if c.Magnitude < 0.1 then
+			continue
+		end
+		const d = c.Unit
+
+if ay.Distance <= al then
+			af.Cancelled2 = true
+		end
+
+const e = ae.Humanoid
+		local f = e.MoveDirection
+		f = Vector3.new(f.X, 0, f.Z)
+
+const g = f:Dot(d)
+		if g > 0 or ay.Distance <= al then
+			local h = f - d * math.max(g, 0)
+			if ay.Distance <= al then
+				h -= d
 			end
+			if h.Magnitude < 0.1 then
+				h = -d
+			end
+			e:Move(h.Unit, false)
 		end
 	end
 end)
