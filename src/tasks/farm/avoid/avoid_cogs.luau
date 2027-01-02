@@ -5,6 +5,7 @@ const State = require("@s/state")
 const Context = State.Context
 
 const Remotes = require("@s/remotes")
+const Items = require("@s/listeners/state").Items
 const Walk = require("@s/movement/walk")
 
 const Services = require("@s/services")
@@ -26,8 +27,14 @@ const SNAP = 4
 const MAX_ZONES = 6
 --UNVERIFIED: cogs further away than this are not looked at
 const MAX_DISTANCE = 60
+--the way a moving cog is going and the lane of a saw are kept clear too, in zones along the line (the same way onyx
+--does it, it uses 10 studs apart and a radius of 10 to 15)
+const LINE_SPACING = 8
+const LINE_RADIUS = 10
+--UNVERIFIED: the most zones along lines, more would close the whole field
+const MAX_LINE_ZONES = 24
 
-type Found = { Position: Vector3, Distance: number }
+type Found = { Position: Vector3, Distance: number, Goal: Vector3? }
 
 const function snap(position: Vector3): Vector3
 	return Vector3.new(
@@ -51,6 +58,7 @@ const function find_cogs(origin: Vector3): { Found }
 		const position = part.Position
 		local distance = math.sqrt((position.X - origin.X) ^ 2 + (position.Z - origin.Z) ^ 2)
 		local ahead = position
+		local path_goal: Vector3? = nil
 
 		--where it is a moment from now, it walks straight to its next position
 		const goal = entity.PosNext
@@ -58,13 +66,18 @@ const function find_cogs(origin: Vector3): { Found }
 		if entity.Moving and goal and speed then
 			const step = Vector3.new(goal.X - position.X, 0, goal.Z - position.Z)
 			if step.Magnitude > 0.1 then
+				path_goal = Vector3.new(goal.X, origin.Y, goal.Z)
 				ahead = position + step.Unit * math.min(step.Magnitude, speed * LOOK_AHEAD)
 				distance = math.min(distance, math.sqrt((ahead.X - origin.X) ^ 2 + (ahead.Z - origin.Z) ^ 2))
 			end
 		end
 
 		if distance <= MAX_DISTANCE then
-			table.insert(found, { Position = Vector3.new(position.X, origin.Y, position.Z), Distance = distance })
+			table.insert(found, {
+				Position = Vector3.new(position.X, origin.Y, position.Z),
+				Distance = distance,
+				Goal = path_goal,
+			})
 		end
 	end
 
@@ -72,6 +85,26 @@ const function find_cogs(origin: Vector3): { Found }
 		return a.Distance < b.Distance
 	end)
 	return found
+end
+
+--- Zones along a line, the same height as the player
+const function add_line(avoid: Types.AvoidMap, from: Vector3, to: Vector3, y: number, budget: number): number
+	const flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	const length = flat.Magnitude
+	if length < LINE_SPACING then
+		return budget
+	end
+
+	const unit = flat.Unit
+	for i = 1, math.floor(length / LINE_SPACING) do
+		if budget <= 0 then
+			break
+		end
+		const point = Vector3.new(from.X, y, from.Z) + unit * (i * LINE_SPACING)
+		avoid[snap(point)] = LINE_RADIUS
+		budget -= 1
+	end
+	return budget
 end
 
 const function in_rbc(): boolean
@@ -111,18 +144,34 @@ Manager.Add("avoid_cogs", function(context)
 		return true
 	end
 
-	const found = find_cogs(State.Root.Position)
-	if #found == 0 then
-		return true
-	end
+	const root_position = State.Root.Position
+	const found = find_cogs(root_position)
+	const now = os.clock()
 
 	const avoid = context.Avoid or {}
-	for i = 1, math.min(#found, MAX_ZONES) do
-		avoid[snap(found[i].Position)] = ZONE_RADIUS
-	end
-	context.Avoid = avoid
+	local budget = MAX_LINE_ZONES
 
-	if found[1].Distance <= DANGER then
+	for i = 1, math.min(#found, MAX_ZONES) do
+		const cog = found[i]
+		avoid[snap(cog.Position)] = ZONE_RADIUS
+
+		if cog.Goal then
+			budget = add_line(avoid, cog.Position, cog.Goal, root_position.Y, budget)
+		end
+	end
+
+	--the lane a saw flies down, they come from the turrets
+	for saw in Items.CogSaw do
+		if saw.End > now then
+			budget = add_line(avoid, saw.Start, saw.EndPos, root_position.Y, budget)
+		end
+	end
+
+	if next(avoid) then
+		context.Avoid = avoid
+	end
+
+	if found[1] and found[1].Distance <= DANGER then
 		flee(found)
 	end
 
