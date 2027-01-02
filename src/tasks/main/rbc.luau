@@ -538,6 +538,8 @@ const function play_round(
 		Manager.EnabledTasks.materials = true
 	end
 
+	Manager.EnabledTasks.avoid_cogs = true
+
 	if StateConfig.rbc_dodge_shots then
 		context.RBCDodgeShots = true
 		Manager.EnabledTasks.avoid_shots = true

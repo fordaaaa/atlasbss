@@ -4,6 +4,9 @@ export type Entity = EntityData & {
 	read Alive: boolean?,
 	read Pos: Vector3?,
 	read Part: BasePart?,
+	read PosNext: Vector3?,
+	read Moving: boolean?,
+	read Movespeed: number?,
 }
 
 export type EntityData = {

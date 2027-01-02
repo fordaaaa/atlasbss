@@ -62,6 +62,7 @@ require("@s/tasks/farm/avoid/avoid_aphid")
 require("@s/tasks/farm/farm_graph_status")
 require("@s/tasks/farm/falling/combo")
 require("@s/tasks/farm/avoid/avoid_mobs")
+require("@s/tasks/farm/avoid/avoid_cogs")
 require("@s/tasks/farm/avoid/avoid_shots")
 require("@s/tasks/farm/sprinklers")
 require("@s/tasks/farm/materials")
@@ -144,6 +145,7 @@ export type TaskName =
 	| "farm_graph_status"
 	| "combo"
 	| "avoid_mobs"
+	| "avoid_cogs"
 	| "avoid_shots"
 	| "sprinklers"
 	| "materials"
