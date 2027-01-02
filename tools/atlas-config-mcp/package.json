@@ -1,0 +1,22 @@
+{
+  "name": "atlas-config-mcp",
+  "version": "0.1.0",
+  "description": "MCP server to read and edit per-account Atlas script configs and autoload profiles",
+  "type": "module",
+  "main": "index.mjs",
+  "bin": {
+    "atlas-config-mcp": "index.mjs"
+  },
+  "scripts": {
+    "catalog": "node lib/build-catalog.mjs",
+    "test": "node test/smoke.mjs"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}
