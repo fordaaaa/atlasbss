@@ -15,32 +15,6 @@ const function wind_shrine_items(): { string }
 	return items
 end
 
-type Entry = { Name: string, Sort: number }
-
-const function get_stack_stickers(): { string }
-	const sorted: { Entry } = {}
-	for name, def in Remotes.StickerTypes do
-		if
-			def.CosmeticType == "Sticker"
-			and def.StackBuffDesc
-			and not (def.Test or def.System or def.HiddenFromIndex)
-			and not string.find(name, "Star Sign", 1, true)
-		then
-			table.insert(sorted, { Name = name, Sort = def.SortID })
-		end
-	end
-
-	table.sort(sorted, function(a: Entry, b: Entry)
-		return if a.Sort == b.Sort then a.Name < b.Name else a.Sort < b.Sort
-	end)
-
-	const names: { string } = {}
-	for _, entry in sorted do
-		table.insert(names, entry.Name)
-	end
-	return names
-end
-
 return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Toys", {
 		UI.Folder("Toys", {
@@ -143,14 +117,11 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Items", {
 		UI.Folder("Stickers", {
 			UI.Switch("Auto Sticker Stacker", "stacker", false),
-			UI.Dropdown("Stacker Uses", "stacker_mode", { "Sticker", "Tickets" }, "Tickets", {
+			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", true, {
 				Indent = true,
 				ShowIf = { Id = "stacker" },
 			}),
-			UI.Dropdown("Sticker To Stack", "stacker_sticker", get_stack_stickers(), "", {
-				Indent = true,
-				ShowIf = { Id = "stacker_mode", Value = "Sticker" },
-			}),
+			UI.Button("Configure Stickers", "sticker_stacker_open"),
 
 			UI.Switch("Auto Discard Stickers", "stacker_discard", false, {
 				Confirm = "Permanently discard unplaced stickers selected in Configure Stickers (Discard)?",

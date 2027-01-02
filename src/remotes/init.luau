@@ -21,6 +21,9 @@ const StickerModule = require(ReplicatedStorage.Stickers.StickerTypes)
 const CameraTools = require(ReplicatedStorage.CameraTools)
 const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
 
+const StickerStack = require(ReplicatedStorage.StickerStack)
+const StickerStackMachine = require(ReplicatedStorage.StickerStack.StickerStackMachine)
+
 const LocalAnimation = ReplicatedStorage.LocalAnimation
 const LocalBees = require(LocalAnimation.LocalBees) :: any
 
@@ -161,17 +164,24 @@ const function GetPlanters(): { Types.Planter }
 	return debug.getupvalue(LocalPlanters, 1)
 end
 
---- What the claim button does after the remote
---- Seconds left of the Sticker Stack boost, the machine can't be used while it runs
-const function StickerStackCooldown(data: Types.ClientStatCache): number
-	const mods =
-		SecureCall(StatModifiers.GetModsBySource, ReplicatedStorage.StatModifiers, data, "Sticker Stack") :: any
-	const mod = if type(mods) == "table" then mods[1] else nil
+const function GetStackCooldown(data: Types.ClientStatCache): number
+	const mods: { Types.StatModifier } =
+		SecureCall(StatModifiers.GetModsBySource, ReplicatedStorage.StatModifiers, data, StickerStack.BUFF_NAME)
 
-	if not mod then
-		return 0
-	end
-	return math.max(0, mod.Dur - (workspace:GetServerTimeNow() - mod.Start))
+	const boost = mods[1]
+	return if boost then math.max(0, boost.Dur - (workspace:GetServerTimeNow() - boost.Start)) else 0
+end
+
+const function GetStackStickers(data: Types.ClientStatCache): { Types.StickerFile }
+	return SecureCall(StickerStack.GetDonatableStickerFiles, ReplicatedStorage.StickerStack, data)
+end
+
+const function GetStickerType(file: Types.StickerFile): Types.Sticker?
+	return SecureCall(StickerModule.GetByID, ReplicatedStorage.Stickers.StickerTypes, file.TypeID)
+end
+
+const function ListenToStack()
+	SecureCall(StickerStackMachine.InitListeners, ReplicatedStorage.StickerStack.StickerStackMachine)
 end
 
 const function CloseRBCPrompt()
@@ -209,8 +219,6 @@ return {
 
 	GetMobCooldown = GetMobCooldown,
 	IsMobReady = IsMobReady,
-
-	StickerStackCooldown = StickerStackCooldown,
 
 	--for rbc
 	CloseRBCPrompt = CloseRBCPrompt,
@@ -252,11 +260,11 @@ return {
 	StickerTypes = debug.getupvalue(StickerModule.GetTypes, 1) :: Types.Stickers,
 	HiddenStickers = debug.getupvalue(require(ReplicatedStorage.Stickers.HiddenStickers).ClientInit, 1) :: { Types.HiddenSticker },
 
-	--for the sticker stack, FromData unpacks the packed numbers of a sticker
-	StickerFile = require(ReplicatedStorage.Stickers.StickerFile) :: {
-		read FromData: (data: { number }) -> { TypeID: number, CanvasID: number },
-	},
-	StickerStackTicketCost = (require(ReplicatedStorage.StickerStack) :: { read BOOST_TICKET_COST: number }).BOOST_TICKET_COST,
+	STACK_TICKET_COST = StickerStack.BOOST_TICKET_COST :: number,
+	GetStackCooldown = GetStackCooldown,
+	GetStackStickers = GetStackStickers,
+	GetStickerType = GetStickerType,
+	ListenToStack = ListenToStack,
 
 	--for IsAnimating upvalue
 	StickerPrinterAnimator = require(ReplicatedStorage.Stickers.StickerPrinters.StickerPrinterAnimator),
@@ -277,10 +285,10 @@ return {
 
 	--for claiming quests
 	StickersTaken = require(ReplicatedStorage.Gui.StickerGiveWarning).StickersTaken,
-
-	GetNextEventPhase = GetNextEventPhase,
-	ResolveOverrideEvent = ResolveOverrideEvent,
 	QuestProgress = QuestProgress,
+
+	ResolveOverrideEvent = ResolveOverrideEvent,
+	GetNextEventPhase = GetNextEventPhase,
 
 	--for antilag
 	LocalBees = LocalBees,

@@ -23,7 +23,7 @@ return function(library: Types.UI)
 	const box = modal.Box
 	const search = box.TextBox
 
-	const clear_btn = CreateBarButton(modal.Bar, "Clear", UDim2.new(1, -155, 0, 3.5))
+	const clear_btn = CreateBarButton(modal.Bar, "Clear", UDim.new(1, -155))
 	clear_btn.Activated:Connect(function()
 		Config.Set("rbc_upgrades_list", {})
 	end)

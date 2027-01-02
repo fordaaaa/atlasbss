@@ -20,11 +20,21 @@ export type PurchaseData = {
 	Category: "Bundle",
 }
 
+export type StatModifier = {
+	read Dur: number,
+	read Start: number,
+}
+
+export type StickerFile = {
+	read TypeID: number,
+	read IsPlaced: (self: StickerFile) -> boolean,
+}
+
 export type Events = {
 	-- RemoteEvents
 	PlayerActivesCommand: (data: ItemData) -> (),
 	StickerPrinterActivate: (egg_name: string) -> (),
-	StickerStackActivate: (item: "Tickets" | { number }) -> (),
+	StickerStackActivate: (sticker: StickerFile | "Tickets") -> (),
 	PlayerSettingsEvent: (setting: string, value: boolean) -> (),
 	PlanterModelCollect: (actor_id: number) -> (),
 	WindShrineTrigger: () -> (),

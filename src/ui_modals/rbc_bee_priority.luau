@@ -21,7 +21,7 @@ return function(library: Types.UI)
 	const box = modal.Box
 	box.TextBox:Destroy()
 
-	const reset_btn = CreateBarButton(modal.Bar, "Reset", UDim2.new(1, -155, 0, 3.5))
+	const reset_btn = CreateBarButton(modal.Bar, "Reset", UDim.new(1, -155))
 	reset_btn.Activated:Connect(function()
 		--no priority, picks by hive color and level
 		Config.Set("rbc_bee_priority", "")
