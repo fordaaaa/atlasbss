@@ -27,7 +27,7 @@ end)
 
 do -- Anti Lag
 	OnChange("hide_bees", function(value)
-		RBCMobsToggle(value or Config.State.rbc_avoid_mobs)
+		RBCMobsToggle(value)
 		const LocalBees = Remotes.LocalBees
 		const fn = LocalBees.UpdateAppearance
 

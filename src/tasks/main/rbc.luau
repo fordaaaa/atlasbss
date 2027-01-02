@@ -31,8 +31,9 @@ const AMULET_DELAY = 0.7
 const AMULET_MAX_PRESSES = 3
 const AMULET_RETRY = 2
 const START_TIMEOUT = 15
+--UNVERIFIED: the most time spent on a golden cogmower in a round, in case it can not be reached
+const GOLD_COG_TIME = 240
 const MAX_START_ATTEMPTS = 4
-const GOLD_COG_TIME = 120
 --UNVERIFIED: how far from the golden cogmower the farm may go, it walks around
 const GOLD_COG_RANGE = 24
 const UNKNOWN_MENU_TIME = 5
@@ -470,7 +471,6 @@ const function play_round(
 
 	const started = StateRBC.RoundStartedAt
 	const gold_field = if StateConfig.rbc_gold_cog
-			and round <= StateConfig.rbc_gold_cog_max
 			and started
 			and os.clock() - started < GOLD_COG_TIME
 		then monster_field("Golden Cogmower")
@@ -538,16 +538,9 @@ const function play_round(
 		Manager.EnabledTasks.materials = true
 	end
 
-	if StateConfig.rbc_avoid_mobs then
-		context.RBCAvoidMobs = true
-		--the gold cogmower is the target, don't keep away from it
-		context.RBCHuntGold = gold_field ~= nil
-		Manager.EnabledTasks.avoid_cogs = true
-	end
-
 	if StateConfig.rbc_dodge_shots then
 		context.RBCDodgeShots = true
-		Manager.EnabledTasks.avoid_cogs = true
+		Manager.EnabledTasks.avoid_shots = true
 	end
 
 	status(if gold_field then `RBC round {round}: Golden Cogmower in {field}` else `RBC round {round}: {field}`)

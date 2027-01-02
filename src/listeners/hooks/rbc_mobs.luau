@@ -1,9 +1,6 @@
 const Types = require("@s/types")
 const StateConfig = require("@s/core/config").State
 
-const State = require("@s/state")
-const Context = State.Context
-
 const Remotes = require("@s/remotes")
 const LocalAnimation = Remotes.LocalAnimation
 const Events = Remotes.Events
@@ -37,13 +34,6 @@ const function on_move(id: number, ...: unknown)
 			--original function
 			(entity :: any):MoveTo(...)
 		end
-
-		if (type_name == "Cogmower" or type_name == "Cogturret") and State.Status == "farm" then
-			const task1 = State.Task1
-			if task1 and task1.Name == "rbc" then
-				Context.Cancelled2 = true
-			end
-		end
 	end
 end
 
@@ -61,13 +51,6 @@ const function on_move_to_part(
 		if type_name ~= "Bee" or not StateConfig.hide_bees then
 			--original function, it swaps these two as well
 			(entity :: any):MoveToPart(part, offset, match_ground, distance, ...)
-		end
-
-		if (type_name == "Cogmower" or type_name == "Cogturret") and State.Status == "farm" then
-			const task1 = State.Task1
-			if task1 and task1.Name == "rbc" then
-				Context.Cancelled2 = true
-			end
 		end
 	end
 end

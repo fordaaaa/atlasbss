@@ -36,13 +36,6 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 			{ Tooltip = "Picks bees that finish or add to your hive combos before other bees" }
 		),
 		UI.Switch("Kill Gold Cogmowers", "rbc_gold_cog", true),
-		UI.Slider("Maximum Round (Gold Cog)", "rbc_gold_cog_max", 1, 22, 6),
-		UI.Switch(
-			"Avoid Cogmowers And Cogturrets",
-			"rbc_avoid_mobs",
-			true,
-			{ Tooltip = "Walks around the cogs while farming, except the gold cogmower it is hunting" }
-		),
 		UI.Switch(
 			"Dodge Mechsquito Shots",
 			"rbc_dodge_shots",
